@@ -12,11 +12,12 @@
     ["スターチャーム", 34, 10, 15],
     ["フラワーパーツ", 32, 8, 7],
   ];
-  const groups = ["石の意味", "カラー", "パーツ", "サイズ"];
+  const groups = ["石の意味", "カラー", "パーツ", "サイズ", "すべて","紐（ひも）"];
   const subgroups = [
     meanings,
     colors,
-    ["スペーサー", "チャーム", "フラワー", "紐（ひも）"],
+    ["スペーサー", "チャーム", "ビーズキャップ", "回転パーツ"],
+    [], ["すべて"], ["ゴム紐"],
   ];
   const refFile = (n) =>
     "images/ref-studio/bead-" + String(n).padStart(2, "0") + ".webp";
@@ -54,7 +55,7 @@
   const btn = (a, t, cls = "", attrs = "") =>
     `<button type="button" class="${cls}" data-act="rf-${a}" ${attrs}>${t}</button>`;
   const at = (i) => `data-i="${i}"`;
-  let tab = 0,
+  let tab = 4,
     sub = 0,
     sizeFilter = 0,
     loose = false,
@@ -64,6 +65,7 @@
     bom = false,
     picked = -1,
     quizStep = 0,
+    quizHint = "",
     bStep = 0,
     birth = ["", "", ""],
     birthStyle = -1,
@@ -123,10 +125,18 @@
     );
   }
   function materials() {
-    if (tab === 2 && sub === 3)
+    if (tab === 5)
       return `<div class="rfUtility"><h3>紐（ひも）</h3>${threads.map(([n, c], i) => btn("thread", `<i style="background:${c}"></i>${e(n)} <small>¥0</small>`, "rfThread", `${at(i)} aria-pressed="${design.thread === i}"`)).join("")}</div>`;
+    if (woo) {
+      const tiles = woo.materials.flatMap(m => {
+        const matches = tab===4 || (tab===2 ? m.group===subgroups[2][sub] : tab===0 ? tagList(m).includes(meanings[sub]) : m.colors.includes(colors[sub]));
+        if (!matches) return [];
+        return m.variants.filter(v=>!sizeFilter || v.mm===sizeFilter).map(v=>btn("live-add",`<span class="rfTileImg"><img src="${e(v.image)}" alt="" style="--px:${Math.min(46,3.5*v.mm)}px"></span><b>${e(m.name)}</b><span>${v.mm}mm · ${yen(v.price)}</span>`,"rfTile",`${at(v.vid)} aria-label="${e(m.name)} ${v.mm}mm を追加"`));
+      });
+      return tiles.length ? '<div class="rfGrid">'+tiles.join('')+'</div>' : '<div class="rfNoMatches">現在、この条件で販売中の素材はありません。<a href="index.html#studio">参考素材でデザインを試す</a></div>';
+    }
     if (tab === 2) {
-      const ids = [[0, 1, 2], [3, 4], [5]][sub] || [];
+      const ids = [[0, 1, 2], [3, 4], [5], []][sub] || [];
       const visible = ids.filter(
         (i) => !sizeFilter || extras[i][2] === sizeFilter,
       );
@@ -152,11 +162,11 @@
     return `<div class="rfGrid">${ids.flatMap((i) => mm.map((s) => beadTile(i, s))).join("")}</div>`;
   }
   function library() {
-    const tabs = groups
-      .map((v, i) =>
+    const tabs = [4,0,1,2,3,5]
+      .map(i =>
         btn(
           "tab",
-          i === 3 ? `${ic("search")}${sizeFilter ? sizeFilter + "mm" : v}` : v,
+          i === 3 ? `${ic("search")}${sizeFilter ? sizeFilter + "mm" : groups[i]}` : groups[i],
           "",
           `${at(i)} aria-pressed="${i === 3 ? !!sizeFilter : tab === i}"`,
         ),
@@ -171,7 +181,8 @@
     const list = design.beads;
     if (!list.length) return "";
     const diameters = list.map((b) => 2.836 * b.mm);
-    const sum = diameters.reduce((a, b) => a + b, 0);
+    const lengths = list.map(b=>2.836*(b.threadLength ?? b.mm));
+    const sum = lengths.reduce((a, b) => a + b, 0);
     const largest = Math.max(...diameters);
     const radius = Math.max(largest, sum / (2 * Math.PI));
     const side = radius * 2 + largest * 1.12;
@@ -201,11 +212,11 @@
         };
       const angle = scattered
         ? i * 2.39996
-        : (2 * Math.PI * (used + d / 2)) / sum;
+        : (2 * Math.PI * (used + lengths[i] / 2)) / sum;
       const r = scattered
         ? Math.sqrt((i + 0.5) / list.length) * (board - largest) * 0.46
         : radius;
-      used += d;
+      used += lengths[i];
       if (scattered && scatteredPositions.has(list[i]))
         return { ...scatteredPositions.get(list[i]), angle };
       return {
@@ -261,20 +272,20 @@
     return [...items.values()];
   }
   function billRows(items) {
-    return `<ul class="rfBillRows">${items.map(({ bead: b, count }) => `<li><img src="${e(partImage(b))}" alt=""><b>${e(partName(b))}</b><small>${b.mm}mm</small><small>${yen(price(b.id, b.mm))}</small><span>×${count}</span><strong>${yen(count * price(b.id, b.mm))}</strong></li>`).join("")}</ul>`;
+    return `<ul class="rfBillRows">${items.map(({ bead: b, count }) => `<li><img src="${e(partImage(b))}" alt=""><b>${e(partName(b))}</b><small>${b.mm}mm</small><small>${yen(beadPrice(b))}</small><span>×${count}</span><strong>${yen(count * beadPrice(b))}</strong></li>`).join("")}</ul>`;
   }
   function summary() {
     const list = design.beads,
       items = bill();
-    return `<section class="rfSummary rfGlass"><div class="rfSumHead"><small>デザイン概要</small>${btn("settings", ic("settings"), "rfSettingsIcon", 'aria-label="デザイン設定" title="紐・手首サイズ・追加音"')}</div><div class="rfStats"><strong><small>¥</small>${total(list).toLocaleString("ja-JP")}</strong><div><span>素材数　 <b>${list.length} / 35</b></span><span>推定周長　 <b>${length(list).toFixed(1)}cm</b></span></div></div>${items.length ? `<div class="rfBom">${btn("bill", `使用素材 <small>${items.length}種類</small> <i>${bom ? "⌃" : "⌄"}</i>`, "", `aria-expanded="${bom}"`)}${bom ? billRows(items) : ""}</div>` : ""}<div class="rfSummaryActions">${btn("buy", "今すぐ購入", "rfDark")}${btn("cart", "カートに入れる", "rfDark rfSoftDark")}</div></section>`;
+    return `<section class="rfSummary rfGlass"><div class="rfSumHead"><small>デザイン概要</small>${btn("settings", ic("settings"), "rfSettingsIcon", 'aria-label="デザイン設定" title="紐・手首サイズ・追加音"')}</div><div class="rfStats"><strong><small>¥</small>${total(list).toLocaleString("ja-JP")}</strong><div><span>素材数　 <b>${list.length} / 35</b></span><span>推定周長　 <b>${length(list).toFixed(1)}cm</b></span></div></div>${items.length ? `<div class="rfBom">${btn("bill", `使用素材 <small>${items.length}種類</small> <i>${bom ? "⌃" : "⌄"}</i>`, "", `aria-expanded="${bom}"`)}${bom ? billRows(items) : ""}</div>` : ""}<div class="rfSummaryActions">${btn("buy", (woo ? "購入手続きへ" : "見積もりを見る"), "rfDark")}${btn("cart", "カートに入れる", "rfDark rfSoftDark")}</div></section>`;
   }
   function toolsPanel() {
     const rows = [
-      ["preview", "photo", "3Dプレビュー"],
+      ["preview", "photo", "作品プレビュー"],
       ["loosen", "loose", loose ? "ブレスレットに戻す" : "ビーズをほどく"],
       ["clear", "clear", "すべてクリア"],
       ["undo", "undo", "元に戻す"],
-      ["buy", "bag", "今すぐ購入"],
+      ["buy", "bag", (woo ? "購入手続きへ" : "見積もりを見る")],
     ];
     return `<section class="rfTools rfGlass"><h3>操作ツール</h3>${rows.map(([a, k, t]) => btn(a, `<i>${ic(k)}</i>${t}`, "rfTool " + (a === "buy" ? "rfBlack" : ""), (!design.beads.length && ["preview", "loosen", "clear"].includes(a)) || (a === "undo" && !designUndo.length) ? "disabled" : "")).join("")}</section>`;
   }
@@ -288,7 +299,7 @@
       .map(([t, v]) => `<span><small>${t}</small>${v}</span>`)
       .join(
         "",
-      )}</div><div>${btn("cart", "カートに入れる", "rfDark")}${btn("buy", "今すぐ購入", "rfDark rfHot")}</div></div>${list.length ? `<div class="rfMobileBill">${btn("mobileBill", "☷　使用素材　⌄", "rfBillToggle", `aria-expanded="${layer === "mobileBill"}"`)}</div>` : ""}<div class="rfMobileTools"><div>${inspiration("energy", "energy", "エネルギー")}${inspiration("birthday", "birth", "誕生日")}</div><div>${design.beads.length ? `<div class="rfMobileExtra">${btn("preview", ic("photo"), "rfRound", 'aria-label="作品プレビュー"')}${btn("actions", ic("settings"), "rfRound", 'aria-label="操作ツール"')}</div>` : ""}${btn("undo", ic("undo"), "rfRound", 'aria-label="元に戻す"')}${btn("clear", ic("clear"), "rfRound", 'aria-label="すべてクリア"')}</div></div>`;
+      )}</div><div>${btn("cart", "カートに入れる", "rfDark")}${btn("buy", (woo ? "購入手続きへ" : "見積もりを見る"), "rfDark rfHot")}</div></div>${list.length ? `<div class="rfMobileBill">${btn("mobileBill", "☷　使用素材　⌄", "rfBillToggle", `aria-expanded="${layer === "mobileBill"}"`)}</div>` : ""}<div class="rfMobileTools"><div>${inspiration("energy", "energy", "エネルギー")}${inspiration("guide", "birth", "手首サイズ")}</div><div>${design.beads.length ? `<div class="rfMobileExtra">${btn("preview", ic("photo"), "rfRound", 'aria-label="作品プレビュー"')}${btn("actions", ic("settings"), "rfRound", 'aria-label="操作ツール"')}</div>` : ""}${btn("undo", ic("undo"), "rfRound", 'aria-label="元に戻す"')}${btn("clear", ic("clear"), "rfRound", 'aria-label="すべてクリア"')}</div></div>`;
   }
   function panel(inner, title, foot = "") {
     return `<div class="rfOverlay"><section role="dialog" aria-modal="true" aria-labelledby="rfModalTitle" class="rfDialog"><header><h2 id="rfModalTitle">${title}</h2>${btn("close", "×", "rfX", 'aria-label="閉じる"')}</header><div class="rfDialogBody">${inner}</div><div class="rfDialogFoot">${foot}</div></section></div>`;
@@ -299,23 +310,23 @@
         .map(({ id, s }) =>
           btn(
             "match",
-            `<img src="${stoneImage(id)}" alt=""><span><b>${e(s.name)}</b><small>工房で試す</small></span>`,
+            `<img src="${e(woo ? s.variants[0].image : stoneImage(id))}" alt=""><span><b>${e(s.name)}</b><small>工房で試す</small></span>`,
             "rfAnswer",
             at(id),
           ),
         )
         .join("");
       return panel(
-        `<h3>${e(meanings[answers[2]])}</h3><p>あなたの願いと色の好みに合わせた天然石です。</p>${cards}<p class="rfTiny">石言葉に基づく提案です。特定の効果を保証するものではありません。</p>`,
+        `<h3>${e(meanings[answers[2]])}</h3><p>あなたの願いと色の好みに合わせた天然石です。</p>${cards || "<p>該当する販売中の素材は現在ありません。</p>"}<p class="rfTiny">石言葉に基づく提案です。特定の効果を保証するものではありません。</p>`,
         "エネルギー診断",
         btn("quizReset", "もう一度診断する", "rfLight"),
       );
     }
     const emojis = ["🌿", "✨", "🌙", "☀️", "💎", "🌸", "🌱", "💫", "🍃", "💜"];
     return panel(
-      `<h3>${questions[quizStep][0]}</h3><div class="rfAnswers">${questions[quizStep][1].map((s, i) => btn("answer", `<span>${emojis[i]}</span>${e(s)}`, "rfAnswer", `${at(i)} aria-pressed="${answers[quizStep] === i}"`)).join("")}</div>`,
+      `<h3>${questions[quizStep][0]}</h3><div class="rfAnswers">${questions[quizStep][1].map((s, i) => btn("answer", `<span>${emojis[i]}</span>${e(s)}`, "rfAnswer", `${at(i)} aria-pressed="${answers[quizStep] === i}"`)).join("")}</div><p class="rfTiny" role="status">${quizHint}</p>`,
       "エネルギー診断",
-      `${quizStep ? btn("prev", "前の質問", "rfLight") : ""}<small>${quizStep + 1} / 5</small>`,
+      `${quizStep ? btn("prev", "前の質問", "rfLight") : ""}<small>${quizStep + 1} / 5</small>${btn("nextAnswer",quizStep===4?"結果を見る":"次の質問","rfDark")}`,
     );
   }
   function birthModal() {
@@ -364,10 +375,14 @@
     }
     if (bStep === 3) {
       const id = birthdayStone[Number(birth[1]) - 1];
-      content = `<h3>${Number(birth[1])}月生まれの方へ</h3><div class="rfBirthResult"><img src="${stoneImage(id)}" alt=""><b>${e(stones[id].name)}</b></div><p>誕生月をイメージしたおすすめの組み合わせです。</p><small>デザイン見本</small>`;
+      content = `<h3>${Number(birth[1])}月生まれの方へ</h3><div class="rfBirthResult"><img src="${e(stoneImage(id))}" alt=""><b>${e(stones[id].name)}</b></div><p>誕生月をイメージしたおすすめの組み合わせです。</p><small>デザイン見本</small>`;
       foot = btn("birthApply", "このデザインを工房で見る", "rfDark");
     }
     return panel(content, "誕生日診断", foot);
+  }
+  function sizeGuide() {
+    const rows=[["150～160","40～50","13.5～14.5"],["158～168","48～58","14.5～15.5"],["165～175","56～68","15.5～16.5"],["170～180","66～80","16.5～17.5"],["175以上","78以上","17.5～18.5"]];
+    return panel(`<p>手首のいちばん細い部分にメジャーを軽く巻き、実際の手首周りを測ってください。</p><table class="rfMeasure"><caption>身長・体重から見る手首サイズの目安</caption><thead><tr><th>身長 (cm)</th><th>体重 (kg)</th><th>手首周り (cm)</th></tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table><p>表の値は目安です。実測値を優先してください。</p><img class="rfGuide" src="images/size-guide.webp" alt="手首の測り方とサイズの目安"><p>予備の天然石2粒・交換用ゴム・通し針を同封します。</p>`, "手首サイズガイド");
   }
   function utilities() {
     if (layer === "mobileBill") {
@@ -384,11 +399,7 @@
           "",
         )}</div></aside><div class="rfPhotoCredit"><small>デザイン</small><b>マイデザイン</b></div></section>`;
     }
-    if (layer === "guide")
-      return panel(
-        '<p>メジャーを手首のいちばん細い部分に沿わせて測ります。</p><img class="rfGuide" src="images/size-guide.webp" alt="手首サイズガイド">',
-        "サイズガイド",
-      );
+    if (layer === "guide") return sizeGuide();
     if (layer === "edit") {
       const b = design.beads[picked];
       if (!b) return "";
@@ -433,7 +444,7 @@
   }
   function workspace(modal = "") {
     const bg = layer === "preview" ? "rfPhotoMode" : "";
-    return `<div class="rfStudio ${bg}"><div class="rfLeftColumn"><div class="rfBrand"><h1>ENORA-DIY</h1><small>DIY Crystal Bracelet Builder</small></div><div class="rfIdeas rfGlass"><small>デザインのヒント</small>${inspiration("energy", "energy", "エネルギー診断", "5つの質問で天然石を選ぶ")}${inspiration("birthday", "birth", "誕生日診断", "誕生日から天然石を探す")}</div>${toolsPanel()}</div><div class="rfTray"><span class="rfWord">ENORA-DIY</span>${design.beads.length ? ringImages() : `<span class="rfHint"><b class="rfDeskHint">右のビーズを選んで追加</b><b class="rfMobHint">下のビーズを選んで追加</b><i>→</i></span>`}</div>${summary()}${mobileBar()}${library()}${modal || utilities()}</div>`;
+    return `<div class="rfStudio ${bg}"><div class="rfLeftColumn"><div class="rfBrand"><h1>ENORA-DIY</h1><small>DIY Crystal Bracelet Builder</small></div><div class="rfIdeas rfGlass"><small>デザインのヒント</small>${inspiration("energy", "energy", "エネルギー診断", "5つの質問で天然石を選ぶ")}${inspiration("guide", "birth", "手首サイズガイド", "測り方とサイズの目安を見る")}</div>${toolsPanel()}</div><div class="rfTray"><span class="rfWord">ENORA-DIY</span>${design.beads.length ? ringImages() : `<span class="rfHint"><b class="rfDeskHint">右のビーズを選んで追加</b><b class="rfMobHint">下のビーズを選んで追加</b><i>→</i></span>`}</div>${summary()}${mobileBar()}${library()}${modal || utilities()}</div>`;
   }
   function noteFocus() {
     requestAnimationFrame(() =>
@@ -479,6 +490,22 @@
       { duration: 370, easing: "cubic-bezier(.2,.72,.3,1)" },
     );
   }
+  function liveBead(vid) {
+    for(const m of woo.materials) {
+      const v=m.variants.find(value=>value.vid===vid);
+      if(v) return {id:0,variationId:vid,refName:m.name,refImage:v.image,mm:v.mm,threadLength:v.length,unitPrice:v.price};
+    }
+  }
+  async function submitDesign(buy, el) {
+    el.disabled=true;
+    try {
+      const body=new URLSearchParams({action:"enora_add_design",nonce:woo.nonce,buy:buy?"1":"",design:JSON.stringify({thread:design.thread,wrist:design.wrist,beads:design.beads.map(b=>b.variationId)})});
+      const response=await fetch(woo.ajax,{method:"POST",body});
+      const result=await response.json();
+      if(!result.success) throw new Error(typeof result.data==="string"?result.data:"工房を更新してもう一度お試しください。");
+      location.assign(result.data.url);
+    } catch(err) {show("<p>"+e(err.message)+"</p>");el.disabled=false;}
+  }
   function click(action, el) {
     if (!action?.startsWith("rf-")) return false;
     const a = action.slice(3),
@@ -507,6 +534,14 @@
         sub = i;
         keep = false;
         break;
+      case "live-add": {
+        if(list.length>=35){layer="max";break;}
+        const bead=liveBead(i);if(!bead)return true;
+        origin=el.querySelector("img").getBoundingClientRect();
+        snapshotAndSave(()=>list.push(bead));
+        playBeadSound();
+        break;
+      }
       case "add":
         if (list.length >= 35) {
           layer = "max";
@@ -594,6 +629,7 @@
       case "energy":
         layer = "";
         quizStep = 0;
+        quizHint = "";
         answers = [];
         go("quiz");
         noteFocus();
@@ -608,13 +644,18 @@
         return true;
       case "answer":
         answers[quizStep] = i;
-        quizStep = Math.min(5, quizStep + 1);
+        quizHint = "";
+        break;
+      case "nextAnswer":
+        if(answers[quizStep] == null) quizHint = "選択肢をひとつ選んでください。";
+        else {quizHint="";quizStep = Math.min(5, quizStep + 1);}
         break;
       case "prev":
-        quizStep = Math.max(0, quizStep - 1);
+        quizHint="";quizStep = Math.max(0, quizStep - 1);
         break;
       case "quizReset":
         quizStep = 0;
+        quizHint = "";
         answers = [];
         break;
       case "match":
@@ -627,7 +668,12 @@
           return true;
         }
         size = 8;
-        add(i);
+        if(woo){
+          const m=woo.materials.filter(s=>!s.group)[i], v=m?.variants.find(v=>v.mm===8) || m?.variants[0];
+          if(!v)return true;
+          snapshotAndSave(()=>list.push(liveBead(v.vid)));
+          playBeadSound();
+        }else add(i);
         layer = "";
         go("studio");
         return true;
@@ -662,7 +708,7 @@
       }
       case "close":
         layer = "";
-        if (mainPage() === "quiz" || mainPage() === "birthday") {
+        if (["quiz","birthday","size-guide"].includes(mainPage())) {
           go("studio");
           return true;
         }
@@ -673,6 +719,7 @@
           layer = "empty";
           break;
         }
+        if(woo){submitDesign(a==="buy",el);return true;}
         cart.push(structuredClone(design));
         write("cart", cart);
         layer = "";
@@ -820,10 +867,12 @@
   window.addEventListener("hashchange", () => {
     layer = "";
     gesture = null;
-    if (location.hash === "#quiz" || location.hash === "#birthday") noteFocus();
+    if (["#quiz","#birthday","#size-guide"].includes(location.hash)) noteFocus();
   });
   window.RefStudio = {
     studio: () => workspace(),
+    sizeGuide: () => workspace(sizeGuide()),
+    resetQuiz: () => {quizStep=0;quizHint="";answers=[];},
     quiz: () => workspace(quizModal()),
     birthday: () => workspace(birthModal()),
     click,

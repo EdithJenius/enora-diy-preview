@@ -1337,3 +1337,10 @@ body:has(.rfPhotoMode) .mvDock {
     background: #fdfcfb;
   }
 }
+
+.rfMeasure {border-collapse:collapse;width:100%;margin:16px 0;text-align:center;font-size:13px;}
+.rfMeasure caption {text-align:left;margin-bottom:8px;font-weight:700;} .rfMeasure th,.rfMeasure td {border-bottom:1px solid #dedbd5;padding:7px 4px;} .rfMeasure th{background:#f2efeb;}
+.rfTabs button {flex-shrink:0;}
+
+.rfTray::before{content:"";position:absolute;inset:-12%;background:url("images/mat.webp") center/cover no-repeat;mask-image:radial-gradient(ellipse closest-side,#000 56%,transparent);pointer-events:none;}
+.rfTray .rfWord{visibility:hidden;}

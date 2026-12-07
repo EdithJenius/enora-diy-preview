@@ -1,4 +1,5 @@
 "use strict";
+const woo = window.ENORA_WOO || null;
 const { stones, policies } = window.ENORA_DATA;
 const colors = [
   "ピンク系",
@@ -97,8 +98,9 @@ const tagList = (s) => meanings.filter((m) => s.tags.includes(m));
 const nameShape = (i) =>
   shades[Math.max(0, colors.indexOf(stones[i].colors[0]))];
 const price = (i, mm) => ({ 6: 140, 8: 210, 10: 300 })[mm] + (i % 5) * 35;
-const total = (beads) => beads.reduce((v, b) => v + price(b.id, b.mm), 0);
-const length = (beads) => beads.reduce((v, b) => v + b.mm, 0) / 10;
+const beadPrice = (b) => b.unitPrice ?? price(b.id, b.mm);
+const total = (beads) => beads.reduce((v,b) => v + beadPrice(b),0);
+const length = (beads) => beads.reduce((v, b) => v + (b.threadLength ?? b.mm), 0) / 10;
 const navs = [
   ["home", "ホーム"],
   ["studio", "DIY工房"],
@@ -108,14 +110,14 @@ const navs = [
 ];
 function read(key, def) {
   try {
-    return JSON.parse(localStorage.getItem("enora-preview-" + key)) ?? def;
+    return JSON.parse(localStorage.getItem((woo ? "enora-woo-" : "enora-preview-") + key)) ?? def;
   } catch {
     return def;
   }
 }
 function write(key, v) {
   try {
-    localStorage.setItem("enora-preview-" + key, JSON.stringify(v));
+    localStorage.setItem((woo ? "enora-woo-" : "enora-preview-") + key, JSON.stringify(v));
   } catch {}
 }
 let design = read("design", { beads: [], thread: 0, wrist: 16 }),
@@ -172,13 +174,12 @@ function recommendations() {
   const target = meanings[answers[2]],
     c = colors[answers[4]],
     extras = [0, 1, 3].map((i) => meanings[secondary[i][answers[i]]]);
-  return stones
+  return (woo ? woo.materials.filter(s=>!s.group) : stones)
     .map((s, id) => ({
       s,
       id,
       score:
-        extras.filter((t) => tagList(s).includes(t)).length * 2 +
-        Number(s.colors.includes(c)),
+        Number(s.colors.includes(c)) * 4 + extras.filter((t) => tagList(s).includes(t)).length,
     }))
     .filter(({ s }) => tagList(s).includes(target))
     .sort((a, b) => b.score - a.score || a.id - b.id)
@@ -194,6 +195,7 @@ function render() {
     studio: RefStudio.studio,
     quiz: RefStudio.quiz,
     birthday: RefStudio.birthday,
+    "size-guide": RefStudio.sizeGuide,
     shop: RefShop.shop,
     product: RefShop.product,
     cart: RefShop.cart,
@@ -201,6 +203,12 @@ function render() {
     ...window.RefPages?.routes,
   };
   const key = mainPage();
+  if (key==="quiz" && document.body.dataset.page!=="quiz") RefStudio.resetQuiz();
+  if (woo) {
+    const native = {shop:woo.shop,cart:woo.cart,checkout:woo.checkout,account:woo.account,login:woo.account,register:woo.account,forgot:woo.account,blog:woo.blog,tracking:woo.tracking};
+    if (native[key]) {location.replace(native[key]);return;}
+    if (["popular","birthday","product","post"].includes(key)) {location.replace("index.html"+location.hash);return;}
+  }
   const draw = Object.hasOwn(routes, key) ? routes[key] : routes.home;
   document.body.dataset.page = key;
   stage.innerHTML =
@@ -226,6 +234,9 @@ function add(i) {
   selected = design.beads.length - 1;
   write("design", design);
   say(stones[i].name + "を追加しました");
+  playBeadSound();
+}
+function playBeadSound() {
   if (sound) {
     try {
       const a = new AudioContext(),
@@ -261,3 +272,17 @@ window.addEventListener("hashchange", () => {
   window.scrollTo({ top: 0, behavior: "instant" });
 });
 document.addEventListener("DOMContentLoaded", render, { once: true });
+
+if (woo?.activityMode === "real") {
+  async function reportStudioVisit() {
+    if (document.hidden || !["studio","quiz","size-guide"].includes(mainPage())) return;
+    let visitor=localStorage.getItem("enora-visitor");
+    if(!visitor){visitor=crypto.randomUUID();localStorage.setItem("enora-visitor",visitor);}
+    try {const response=await fetch(woo.ajax,{method:"POST",body:new URLSearchParams({action:"enora_ping",nonce:woo.nonce,visitor})});
+      const result=await response.json();if(result.success)woo.activity=result.data;
+    } catch {}
+  }
+  window.addEventListener("hashchange",reportStudioVisit);
+  document.addEventListener("visibilitychange",reportStudioVisit);
+  reportStudioVisit();setInterval(reportStudioVisit,60000);
+}

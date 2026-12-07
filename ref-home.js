@@ -31,6 +31,7 @@
     ({
       quiz: "studio",
       birthday: "studio",
+      "size-guide": "studio",
       checkout: "cart",
       login: "account",
       register: "account",
@@ -38,12 +39,13 @@
       tracking: "account",
       product: "shop",
     })[key] || key;
-  const tickerPages = ["home", "studio", "shop", "quiz", "birthday"];
+  const tickerPages = ["home", "studio", "shop", "quiz", "birthday", "size-guide"];
   const independent = ["product", "checkout"];
   const noFoot = [
     "studio",
     "quiz",
     "birthday",
+    "size-guide",
     "popular",
     "account",
     "login",
@@ -75,7 +77,7 @@
     ["contact", "お問い合わせ"],
   ];
   function footer(key) {
-    return `${noFoot.includes(key) ? "" : `<footer class="mvFoot"><div class="mvFootRow"><section><h3>フォローする</h3><div class="mvNetworks">${["Instagram", "TikTok", "YouTube", "公式LINE"].map((n, i) => `<button data-act="rp-policy" data-policy="contact" aria-label="${n}のお問い合わせ">${["◎", "♪", "▶", "L"][i]}</button>`).join("")}</div></section><section><h3>お問い合わせ</h3><a href="mailto:enoradiyshop@gmail.com">✉　enoradiyshop@gmail.com</a><small>12:00〜21:00（日本時間）</small></section><section><h3>お支払い方法</h3><div class="mvPay"><span>クレジットカード</span><span>JPY</span></div></section></div><div class="mvFootLinks">${policyLinks.map(([slug, t]) => `<button data-act="rp-policy" data-policy="${slug}">${t}</button>`).join("")}<a href="#blog">ブログ</a><a href="#guide">ご利用ガイド</a></div><small class="mvPreviewNote">参考画像・参考価格によるプレビューです。決済は行われません。</small></footer>`}${["home", "shop"].includes(key) ? `<button class="mvChatBtn" aria-label="お問い合わせ" data-act="mv-chat">${ico("chat")}</button>` : ""}${chatOpen ? `<div class="mvChatShade" data-act="mv-chat-close"><section role="dialog" aria-modal="true" aria-label="カスタマーサポート" class="mvChatCard">${ico("chat")}<h2>カスタマーサポート</h2><p>下記のメールアドレスからお問い合わせください。</p><a class="mvMail" href="mailto:enoradiyshop@gmail.com">${ico("mail")}<span><b>メール</b><small>enoradiyshop@gmail.com</small></span></a><button class="mvDark" data-act="mv-chat-close">閉じる</button></section></div>` : ""}`;
+    return `${noFoot.includes(key) ? "" : `<footer class="mvFoot"><div class="mvFootRow"><section><h3>フォローする</h3><div class="mvNetworks">${["Instagram", "TikTok", "YouTube", "公式LINE"].map((n, i) => `<button data-act="rp-policy" data-policy="contact" aria-label="${n}のお問い合わせ">${["◎", "♪", "▶", "L"][i]}</button>`).join("")}</div></section><section><h3>お問い合わせ</h3><a href="mailto:enoradiyshop@gmail.com">✉　enoradiyshop@gmail.com</a><small>12:00〜21:00（日本時間）</small></section><section><h3>お支払い方法</h3><div class="mvPay"><span>クレジットカード</span><span>JPY</span></div></section></div><div class="mvFootLinks">${policyLinks.map(([slug, t]) => `<button data-act="rp-policy" data-policy="${slug}">${t}</button>`).join("")}<a href="#blog">ブログ</a><a href="#guide">ご利用ガイド</a></div><small class="mvPreviewNote">参考画像・参考価格によるプレビューです。決済は行われません。</small></footer>`}${["home", "shop"].includes(key) ? `<button class="mvChatBtn" aria-label="お問い合わせ" data-act="mv-chat">${ico("chat")}</button>` : ""}${chatOpen ? `<div class="mvChatShade" data-act="mv-chat-close"><section role="dialog" aria-modal="true" aria-label="カスタマーサポート" class="mvChatCard">${ico("chat")}<h2>カスタマーサポート</h2><p>下記のメールアドレスからお問い合わせください。</p><a class="mvMail" href="${woo ? e(woo.contact) : "mailto:enoradiyshop@gmail.com"}">${ico("mail")}<span><b>メール</b><small>enoradiyshop@gmail.com</small></span></a><button class="mvDark" data-act="mv-chat-close">閉じる</button></section></div>` : ""}`;
   }
   const stoneNames =
     "ブラックアゲート|水晶|グリーンアベンチュリン|スカルチャーム|アメジスト|グリーンルチル|ゴールドスペーサー|フラワーチャーム|ブラックルチル|オブシディアン|アクアマリン|クロス|アマゾナイト|ムーンストーン|スモーキークォーツ|ライオンヘッド|レッドアゲート|スターチャーム|ブラックトルマリン|ウィッチハット|ホワイトチャーム|ジェイド|スノーフレークオブシディアン|ジルコニアスペーサー|ナイフチャーム|ガーネット|ゴールドルチル|カイヤナイト|スター|ラピスラズリ|アイチャーム|ハートドロップ|キャットチャーム|ホワイトデビル|デビルチャーム|スギライト|スカル|パンプキン|シルバースペーサー|ハートウィング|リフレクション|イニシャル J|レインボーオブシディアン|タイガーアイ|エンジェルウィング|オウル|シルバーハート|ブラックウィッチ|イニシャル P|イニシャル A|イニシャル H|イニシャル Y|ストロベリークォーツ|ブラックキャット|ローズクォーツ|ゴールドスペーサー|パープルラビットヘア|ピンクジルコニアチェーン|サンチャーム|ピンクオパール|ロードクロサイト|ロードナイト|モスアゲート|バットチャーム|レッドタイガーアイ|ブラックムーン|ピンクジルコニアドロップ|イニシャル S|ブルータイガーアイ|ブルームーンストーン|リバティチャーム|イニシャル D|シトリン|サン＆スター|サンストーン|レッドラビットヘア|グリーンファントム|シルバーオブシディアン|ゴールドチャーム".split(
@@ -120,30 +122,20 @@
       .join("")}</div></div>${gallery(items)}</div>`;
   }
   const slides = [
-    [
-      "あなたに寄り添う天然石を",
-      "美しさと調和を日々の暮らしに。心に響く天然石を見つけてください。",
-      "天然石を見る",
-      "shop",
-    ],
-    [
-      "私だけのブレスレットを作る",
-      "石の色と細部を選んで、あなただけの一本をデザインしましょう。",
-      "デザインを始める",
-      "studio",
-    ],
+    ["banner-studio", "一粒ずつ選ぶ、私だけのブレスレット", "工房でデザインする", "studio"],
+    ["banner-gift", "大切な人へ、想いを込めた一本を", "ギフトを探す", "shop"],
   ];
   function hero() {
-    return `<section class="mvHero" aria-label="おすすめ">${slides.map(([title, desc, cta, url], i) => `<div class="mvSlide ${i === slideIndex ? "active" : ""}" aria-hidden="${i !== slideIndex}"><img src="${base}hero-${i + 1}.webp" alt="" fetchpriority="${i ? "auto" : "high"}"><a href="#${url}" ${i === slideIndex ? "" : 'tabindex="-1"'}><div><h1>${title}</h1><p>${desc}</p><span>${cta}</span></div></a></div>`).join("")}<div class="mvDots">${slides.map((_, i) => `<button data-act="mv-slide" data-i="${i}" aria-label="スライド ${i + 1}" aria-pressed="${i === slideIndex}"></button>`).join("")}</div></section>`;
+    return `<section class="mvHero mvEnoraHero" aria-label="ENORA-DIY"><h1 class="sr">ENORA-DIY 天然石ブレスレット工房</h1>${slides.map(([image, title, cta, url], i) => `<div class="mvSlide ${i === slideIndex ? "active" : ""}" aria-hidden="${i !== slideIndex}"><img src="images/${image}.webp" alt="${title}" fetchpriority="${i ? "auto" : "high"}"><a href="#${url}" aria-label="${title}・${cta}" ${i === slideIndex ? "" : 'tabindex="-1"'}><span>${cta} →</span></a></div>`).join("")}<div class="mvDots">${slides.map((_, i) => `<button data-act="mv-slide" data-i="${i}" aria-label="スライド ${i+1}" aria-pressed="${i === slideIndex}"></button>`).join("")}</div></section>`;
   }
   function stories(n, title, body, link, cta) {
-    return `<section class="mvStory ${n === 2 ? "reverse" : ""}"><img loading="lazy" src="${base}story-${n}.webp" alt="天然石と手仕事"><div><h2>${title}</h2><p>${body}</p><a class="mvBlackLink" href="#${link}">${cta}</a></div></section>`;
+    return `<section class="mvStory ${n === 2 ? "reverse" : ""}"><img loading="lazy" src="${n === 1 ? "images/atelier.webp" : base + "story-2.webp"}" alt="天然石と手仕事"><div><h2>${title}</h2><p>${body}</p><a class="mvBlackLink" href="#${link}">${cta}</a></div></section>`;
   }
   function home() {
     const first = data.home
       .map((n) => data.items.find((x) => x.title === n))
       .filter(Boolean);
-    return `<div class="mvHome">${hero()}<section class="mvMatch"><h2>あなたの誕生石を探す</h2><p>生まれた日から、あなたに似合う天然石へ。</p><div>${[
+    return `<div class="mvHome">${hero()}${woo?.activity ? `<p class="mvActivity">${e(woo.activity.label)} · ご注文 ${woo.activity.orders}件 ／ 工房を利用中 ${woo.activity.visitors}人（直近5分）</p>` : ""}<section class="mvMatch"><h2>自分に合うブレスレットを見つける</h2><p>今のあなたの心に、そっと寄り添う天然石。</p><div>${[
       [
         "quiz",
         "エネルギー診断",
@@ -151,9 +143,9 @@
         "sparkle",
       ],
       [
-        "birthday",
-        "誕生石診断",
-        "誕生日から、あなたの誕生石を探す",
+        "size-guide",
+        "手首サイズガイド",
+        "手首の測り方とサイズの目安を見る",
         "birthday",
       ],
     ]
@@ -163,7 +155,7 @@
       )
       .join(
         "",
-      )}</div></section><section class="mvPopularHome"><h2>人気作品</h2>${gallery(first)}<a class="mvMore" href="#popular">もっと見る →</a></section>${stories(1, "ENORA-DIY ― 本物の天然石", "光にかざすと透けて見える色や、一粒の中に広がる小さな模様。天然石には、ふと手を止めて眺めたくなる美しさがあります。<br>忙しい日に、手元を見てほっとひと息つけるように。あなたが選んだ石を、ENORA-DIY が一粒ずつ手作業でつなぎます。", "studio", "自分でブレスレットを作る →")}<section class="mvPicks"><h2>おすすめ</h2><div class="mvPicksWrap"><div class="mvRail">${data.featured
+      )}</div></section><section class="mvPopularHome"><h2>人気作品</h2>${gallery(first)}<a class="mvMore" href="#popular">もっと見る →</a></section>${stories(1, "あなたの毎日にそっと寄り添う、天然石のブレスレット", "光にかざすと透けて見える色や、一粒の中に広がる小さな模様。天然石には、ふと手を止めて眺めたくなる美しさがあります。<br>忙しい日に、手元を見てほっとひと息ついたり、新しい一歩を踏み出す朝に、石を選んだときの気持ちを思い出したり。あなたが選んだ石を、enora-diyが一粒ずつ手作業でつなぎます。この一本が、小さなお守りのように、あなたの毎日にそっと寄り添えますように。", "studio", "自分だけのブレスレットをデザインする →")}<section class="mvPicks" ${woo && !woo.ready.length ? "hidden" : ""}><h2>${woo ? "現品セレクション" : "現品の参考コレクション"}</h2><div class="mvPicksWrap"><div class="mvRail">${woo ? woo.ready.map(p=>`<a href="${e(p.url)}"><img loading="lazy" src="${e(p.image)}" alt="${e(p.name)}"><b>${e(p.name)}</b><small>${yen(p.price)}</small></a>`).join("") : data.featured
       .map((f, i) => {
         const shop = window.RefShop?.items?.find?.(
           (s) => String(s.id) === f.id,
@@ -172,7 +164,7 @@
       })
       .join(
         "",
-      )}</div><button class="mvPrev" data-act="mv-rail" data-i="-1" aria-label="前の商品">‹</button><button class="mvNext" data-act="mv-rail" data-i="1" aria-label="次の商品">›</button></div></section>${stories(2, "天然石が持つ、それぞれの物語", "選び抜いた天然石を、丁寧な手仕事で。お守りのように身に着けられる一本をお届けします。", "shop", "詳しく見る ←")}<section class="mvReasons"><h2>ENORA-DIY が選ばれる理由</h2><div>${["天然石の個性", "一粒ずつ手作業で", "想いを込めたデザイン"].map((s, i) => `<figure><img src="${base}reason-${i + 1}.webp" loading="lazy" alt=""><figcaption>${s}</figcaption></figure>`).join("")}</div></section></div>`;
+      )}</div><button class="mvPrev" data-act="mv-rail" data-i="-1" aria-label="前の商品">‹</button><button class="mvNext" data-act="mv-rail" data-i="1" aria-label="次の商品">›</button></div></section>${stories(2, "天然石が持つ、それぞれの物語", "選び抜いた天然石を、丁寧な手仕事で。お守りのように身に着けられる一本をお届けします。", "shop", "詳しく見る ←")}<section class="mvReasons"><h2>あなたのデザインが、ブレスレットになるまで</h2><div>${["天然石を選び、順番を決める", "デザインに沿って一粒ずつ仕立てる", "完成写真をメールで確認する"].map((s, i) => `<figure><img src="images/craft${i + 1}.webp" loading="lazy" alt=""><figcaption>${s}</figcaption></figure>`).join("")}</div></section>${woo?.reviews?.length ? `<section class="mvReviews"><h2>お客様の声</h2><div>${woo.reviews.map(r=>`<blockquote><p>${e(r.text)}</p><cite>${e(r.name)}</cite></blockquote>`).join("")}</div></section>` : ""}</div>`;
   }
   function switchSlide(i) {
     slideIndex = i;
@@ -216,6 +208,10 @@
       case "mv-clone": {
         const item = data.items[Number(el.dataset.i)];
         if (!item) return true;
+        if (woo) {
+          localStorage.setItem("enora-preview-design",JSON.stringify({beads:designParts(item),templateIndex:Number(el.dataset.i),thread:0,wrist:16}));
+          location.assign("index.html#studio");return true;
+        }
         snapshot();
         design = {
           beads: designParts(item),
