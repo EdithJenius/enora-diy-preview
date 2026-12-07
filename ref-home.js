@@ -1,0 +1,269 @@
+(function () {
+  const data = window.ENORA_DESIGNS;
+  const base = "images/ref-home/";
+  const menuLinks = [
+    ["home", "ホーム"],
+    ["studio", "工房"],
+    ["popular", "人気作品"],
+    ["shop", "現品セレクト"],
+    ["cart", "カート"],
+    ["account", "アカウント"],
+  ];
+  const iconPaths = {
+    home: '<path d="m3 10 9-8 9 8v11h-6v-7H9v7H3z"/>',
+    studio: '<path d="m4 20 1-12 3-5 3 5v12m2 0V8l3-6 3 6 1 12M7 9v7m9-7v7"/>',
+    popular:
+      '<path d="M13 2c2 6 6 6 6 12a7 7 0 0 1-14 0c0-3 2-6 5-9-.4 4 .8 5 2 6 1-3 1.5-5 1-9z"/>',
+    shop: '<path d="M3 10h18v11H3zM2 10l2-7h16l2 7M3 10c0 3 4 3 5 0 1 3 5 3 6 0 1 3 5 3 7 0M8 21v-6h4v6"/>',
+    cart: '<path d="M2 3h3l3 13h10l3-9H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',
+    account:
+      '<circle cx="12" cy="7" r="4"/><path d="M3 22v-3a9 9 0 0 1 18 0v3"/>',
+    sparkle:
+      '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',
+    birthday:
+      '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18"/>',
+    chat: '<path d="M4 18.2a8.7 8.7 0 1 1 3 2L2 22l2-4z"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 5 10 8L22 5"/>',
+  };
+  const ico = (k) =>
+    `<svg viewBox="0 0 24 24" aria-hidden="true" class="mvIcon">${iconPaths[k]}</svg>`;
+  const navKey = (key) =>
+    ({
+      quiz: "studio",
+      birthday: "studio",
+      checkout: "cart",
+      login: "account",
+      register: "account",
+      forgot: "account",
+      tracking: "account",
+      product: "shop",
+    })[key] || key;
+  const tickerPages = ["home", "studio", "shop", "quiz", "birthday"];
+  const independent = ["product", "checkout"];
+  const noFoot = [
+    "studio",
+    "quiz",
+    "birthday",
+    "popular",
+    "account",
+    "login",
+    "register",
+    "forgot",
+    "tracking",
+    "product",
+    "checkout",
+    "guide",
+    "post",
+  ];
+  let slideIndex = 0,
+    carouselTimer = null,
+    sortBy = "recent",
+    chatOpen = false;
+  function header(key) {
+    if (independent.includes(key)) return "";
+    const ticker = tickerPages.includes(key);
+    const line =
+      "沖縄県を除く日本国内への配送は送料無料。　|　ギフトラッピングは一注文につき ¥500。";
+    return `${ticker ? `<aside class="mvTicker" aria-label="配送のご案内"><span>${Array.from({ length: 7 }, () => `<b>${line}</b>`).join("")}</span></aside>` : ""}<nav class="mvDock ${ticker ? "withTicker" : ""}" aria-label="メインナビゲーション">${menuLinks.map(([url, t]) => `<a href="#${url}" ${navKey(key) === url ? 'aria-current="page"' : ""}>${ico(url)}<span>${t}</span></a>`).join("")}</nav>`;
+  }
+  const policyLinks = [
+    ["shipping", "配送について"],
+    ["returns", "返品・交換"],
+    ["custom", "オーダーメイド"],
+    ["privacy", "プライバシー"],
+    ["terms", "利用規約"],
+    ["contact", "お問い合わせ"],
+  ];
+  function footer(key) {
+    return `${noFoot.includes(key) ? "" : `<footer class="mvFoot"><div class="mvFootRow"><section><h3>フォローする</h3><div class="mvNetworks">${["Instagram", "TikTok", "YouTube", "公式LINE"].map((n, i) => `<button data-act="rp-policy" data-policy="contact" aria-label="${n}のお問い合わせ">${["◎", "♪", "▶", "L"][i]}</button>`).join("")}</div></section><section><h3>お問い合わせ</h3><a href="mailto:enoradiyshop@gmail.com">✉　enoradiyshop@gmail.com</a><small>12:00〜21:00（日本時間）</small></section><section><h3>お支払い方法</h3><div class="mvPay"><span>クレジットカード</span><span>JPY</span></div></section></div><div class="mvFootLinks">${policyLinks.map(([slug, t]) => `<button data-act="rp-policy" data-policy="${slug}">${t}</button>`).join("")}<a href="#blog">ブログ</a><a href="#guide">ご利用ガイド</a></div><small class="mvPreviewNote">参考画像・参考価格によるプレビューです。決済は行われません。</small></footer>`}${["home", "shop"].includes(key) ? `<button class="mvChatBtn" aria-label="お問い合わせ" data-act="mv-chat">${ico("chat")}</button>` : ""}${chatOpen ? `<div class="mvChatShade" data-act="mv-chat-close"><section role="dialog" aria-modal="true" aria-label="カスタマーサポート" class="mvChatCard">${ico("chat")}<h2>カスタマーサポート</h2><p>下記のメールアドレスからお問い合わせください。</p><a class="mvMail" href="mailto:enoradiyshop@gmail.com">${ico("mail")}<span><b>メール</b><small>enoradiyshop@gmail.com</small></span></a><button class="mvDark" data-act="mv-chat-close">閉じる</button></section></div>` : ""}`;
+  }
+  const stoneNames =
+    "ブラックアゲート|水晶|グリーンアベンチュリン|スカルチャーム|アメジスト|グリーンルチル|ゴールドスペーサー|フラワーチャーム|ブラックルチル|オブシディアン|アクアマリン|クロス|アマゾナイト|ムーンストーン|スモーキークォーツ|ライオンヘッド|レッドアゲート|スターチャーム|ブラックトルマリン|ウィッチハット|ホワイトチャーム|ジェイド|スノーフレークオブシディアン|ジルコニアスペーサー|ナイフチャーム|ガーネット|ゴールドルチル|カイヤナイト|スター|ラピスラズリ|アイチャーム|ハートドロップ|キャットチャーム|ホワイトデビル|デビルチャーム|スギライト|スカル|パンプキン|シルバースペーサー|ハートウィング|リフレクション|イニシャル J|レインボーオブシディアン|タイガーアイ|エンジェルウィング|オウル|シルバーハート|ブラックウィッチ|イニシャル P|イニシャル A|イニシャル H|イニシャル Y|ストロベリークォーツ|ブラックキャット|ローズクォーツ|ゴールドスペーサー|パープルラビットヘア|ピンクジルコニアチェーン|サンチャーム|ピンクオパール|ロードクロサイト|ロードナイト|モスアゲート|バットチャーム|レッドタイガーアイ|ブラックムーン|ピンクジルコニアドロップ|イニシャル S|ブルータイガーアイ|ブルームーンストーン|リバティチャーム|イニシャル D|シトリン|サン＆スター|サンストーン|レッドラビットヘア|グリーンファントム|シルバーオブシディアン|ゴールドチャーム".split(
+      "|",
+    );
+  const gemImage = (i) =>
+    base + "beads/gem-" + String(i).padStart(2, "0") + ".webp";
+  const designParts = (item) =>
+    item.beads.map(([asset, name, , , w], slot) => {
+      const match = stones.findIndex((s) => s.name.includes(stoneNames[name]));
+      return {
+        id: match >= 0 ? match : 0,
+        mm: w > 0.19 ? 10 : w < 0.109 ? 6 : 8,
+        refSlot: slot,
+        refName: stoneNames[name],
+        refImage: gemImage(asset),
+      };
+    });
+  function artwork(item) {
+    return `<span class="mvArt" role="img" aria-label="${e(item.title)}">${item.beads.map(([asset, , x, y, w, h, ang]) => `<img src="${gemImage(asset)}" alt="" draggable="false" loading="lazy" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%;transform:translate(-50%,-50%) rotate(${ang}rad)">`).join("")}</span>`;
+  }
+  function card(item) {
+    const index = data.items.indexOf(item);
+    return `<article class="mvDesignCard"><button class="mvImageLink" data-act="mv-clone" data-i="${index}" aria-label="${e(item.title)}を工房で開く">${artwork(item)}</button><div class="mvCardText"><h3>${e(item.title)}</h3><p>Moonvein Studio · ${item.date}</p><p>${item.beads.length}粒</p><button class="mvDark" data-act="mv-clone" data-i="${index}">デザインを複製 · ${yen(total(designParts(item)))}</button><small>参考作品 · ${item.views} 閲覧 · ${item.likes} いいね</small></div></article>`;
+  }
+  function gallery(items) {
+    return `<div class="mvGrid">${items.map(card).join("")}</div>`;
+  }
+  function popular() {
+    const items =
+      sortBy === "recent"
+        ? data.items.slice()
+        : data.hot.map((i) => data.items[i]);
+    return `<div class="mvPage mvPopular"><div class="mvPopHead"><div><h1>人気作品</h1><p>人気のブレスレットデザイン</p></div><div class="mvSort">${[
+      ["recent", "新着"],
+      ["hot", "人気順"],
+    ]
+      .map(
+        ([k, t]) =>
+          `<button data-act="mv-sort" data-sort="${k}" aria-pressed="${sortBy === k}">${t}</button>`,
+      )
+      .join("")}</div></div>${gallery(items)}</div>`;
+  }
+  const slides = [
+    [
+      "あなたに寄り添う天然石を",
+      "美しさと調和を日々の暮らしに。心に響く天然石を見つけてください。",
+      "天然石を見る",
+      "shop",
+    ],
+    [
+      "私だけのブレスレットを作る",
+      "石の色と細部を選んで、あなただけの一本をデザインしましょう。",
+      "デザインを始める",
+      "studio",
+    ],
+  ];
+  function hero() {
+    return `<section class="mvHero" aria-label="おすすめ">${slides.map(([title, desc, cta, url], i) => `<div class="mvSlide ${i === slideIndex ? "active" : ""}" aria-hidden="${i !== slideIndex}"><img src="${base}hero-${i + 1}.webp" alt="" fetchpriority="${i ? "auto" : "high"}"><a href="#${url}" ${i === slideIndex ? "" : 'tabindex="-1"'}><div><h1>${title}</h1><p>${desc}</p><span>${cta}</span></div></a></div>`).join("")}<div class="mvDots">${slides.map((_, i) => `<button data-act="mv-slide" data-i="${i}" aria-label="スライド ${i + 1}" aria-pressed="${i === slideIndex}"></button>`).join("")}</div></section>`;
+  }
+  function stories(n, title, body, link, cta) {
+    return `<section class="mvStory ${n === 2 ? "reverse" : ""}"><img loading="lazy" src="${base}story-${n}.webp" alt="天然石と手仕事"><div><h2>${title}</h2><p>${body}</p><a class="mvBlackLink" href="#${link}">${cta}</a></div></section>`;
+  }
+  function home() {
+    const first = data.home
+      .map((n) => data.items.find((x) => x.title === n))
+      .filter(Boolean);
+    return `<div class="mvHome">${hero()}<section class="mvMatch"><h2>あなたの誕生石を探す</h2><p>生まれた日から、あなたに似合う天然石へ。</p><div>${[
+      [
+        "quiz",
+        "エネルギー診断",
+        "5つの質問から、今のあなたに似合う石へ",
+        "sparkle",
+      ],
+      [
+        "birthday",
+        "誕生石診断",
+        "誕生日から、あなたの誕生石を探す",
+        "birthday",
+      ],
+    ]
+      .map(
+        ([url, t, d, k], i) =>
+          `<a href="#${url}" style="--bg:url('${base}quiz-${i + 1}.webp')"><i>${ico(k)}</i><strong>${t}</strong><small>${d}</small></a>`,
+      )
+      .join(
+        "",
+      )}</div></section><section class="mvPopularHome"><h2>人気作品</h2>${gallery(first)}<a class="mvMore" href="#popular">もっと見る →</a></section>${stories(1, "ENORA-DIY ― 本物の天然石", "光にかざすと透けて見える色や、一粒の中に広がる小さな模様。天然石には、ふと手を止めて眺めたくなる美しさがあります。<br>忙しい日に、手元を見てほっとひと息つけるように。あなたが選んだ石を、ENORA-DIY が一粒ずつ手作業でつなぎます。", "studio", "自分でブレスレットを作る →")}<section class="mvPicks"><h2>おすすめ</h2><div class="mvPicksWrap"><div class="mvRail">${data.featured
+      .map((f, i) => {
+        const shop = window.RefShop?.items?.find?.(
+          (s) => String(s.id) === f.id,
+        );
+        return `<a href="#product/${f.id}"><img loading="lazy" src="${base}pick-${i + 1}.webp" alt="${e(shop?.name || f.name)}"><b>${e(shop?.name || f.name)}</b><small>${shop?.price ? yen(shop.price) : "商品を見る"}</small></a>`;
+      })
+      .join(
+        "",
+      )}</div><button class="mvPrev" data-act="mv-rail" data-i="-1" aria-label="前の商品">‹</button><button class="mvNext" data-act="mv-rail" data-i="1" aria-label="次の商品">›</button></div></section>${stories(2, "天然石が持つ、それぞれの物語", "選び抜いた天然石を、丁寧な手仕事で。お守りのように身に着けられる一本をお届けします。", "shop", "詳しく見る ←")}<section class="mvReasons"><h2>ENORA-DIY が選ばれる理由</h2><div>${["天然石の個性", "一粒ずつ手作業で", "想いを込めたデザイン"].map((s, i) => `<figure><img src="${base}reason-${i + 1}.webp" loading="lazy" alt=""><figcaption>${s}</figcaption></figure>`).join("")}</div></section></div>`;
+  }
+  function switchSlide(i) {
+    slideIndex = i;
+    const node = document.querySelector(".mvHero");
+    if (!node) return;
+    node.querySelectorAll(".mvSlide").forEach((n, j) => {
+      n.classList.toggle("active", j === i);
+      n.setAttribute("aria-hidden", String(j !== i));
+      n.querySelector("a").tabIndex = j === i ? 0 : -1;
+    });
+    node
+      .querySelectorAll(".mvDots button")
+      .forEach((n, j) => n.setAttribute("aria-pressed", String(j === i)));
+  }
+  function afterRender(key) {
+    clearInterval(carouselTimer);
+    if (
+      key === "home" &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      carouselTimer = setInterval(() => {
+        if (
+          !document.hidden &&
+          !chatOpen &&
+          !document.querySelector("dialog[open]") &&
+          !document.querySelector(".mvHero:focus-within")
+        )
+          switchSlide(1 - slideIndex);
+      }, 6500);
+  }
+  function click(action, el, event) {
+    switch (action) {
+      case "mv-slide":
+        switchSlide(Number(el.dataset.i));
+        afterRender("home");
+        return true;
+      case "mv-sort":
+        sortBy = el.dataset.sort;
+        render();
+        return true;
+      case "mv-clone": {
+        const item = data.items[Number(el.dataset.i)];
+        if (!item) return true;
+        snapshot();
+        design = {
+          beads: designParts(item),
+          templateIndex: Number(el.dataset.i),
+          thread: 0,
+          wrist: 16,
+        };
+        selected = -1;
+        write("design", design);
+        go("studio");
+        return true;
+      }
+      case "mv-rail": {
+        const rail = el.parentElement.querySelector(".mvRail");
+        rail.scrollBy({
+          left: Math.round(rail.clientWidth * 0.8) * Number(el.dataset.i),
+          behavior: "smooth",
+        });
+        return true;
+      }
+      case "mv-chat":
+        chatOpen = true;
+        render();
+        document.querySelector(".mvChatCard button")?.focus();
+        return true;
+      case "mv-chat-close":
+        if (
+          el.classList.contains("mvChatShade") &&
+          event.target.closest(".mvChatCard")
+        )
+          return true;
+        chatOpen = false;
+        render();
+        document.querySelector(".mvChatBtn")?.focus();
+        return true;
+      default:
+        return false;
+    }
+  }
+  window.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && chatOpen) {
+      chatOpen = false;
+      render();
+      document.querySelector(".mvChatBtn")?.focus();
+    }
+  });
+  window.addEventListener("hashchange", () => {
+    chatOpen = false;
+  });
+  window.RefHome = { home, popular, header, footer, click, afterRender };
+})();

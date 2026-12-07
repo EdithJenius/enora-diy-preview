@@ -1,0 +1,835 @@
+(function () {
+  const assetMap = [
+    0, 4, 1, 3, 0, 5, 2, 6, 6, 7, 6, 7, 7, 8, 7, 9, 10, 10, 10, 12, 11, 12, 10,
+    10, 13, 14, 15, 16, 17, 18, 19, 21, 20, 22, 23, 24, 8, 25, 26, 27, 27, 28,
+    29, 30, 31,
+  ];
+  const extras = [
+    ["ジルコンスペーサー", 36, 6, 7],
+    ["ゴールドスペーサー", 35, 6, 15],
+    ["シルバースペーサー", 37, 6, 7],
+    ["ハートチャーム", 33, 10, 0],
+    ["スターチャーム", 34, 10, 15],
+    ["フラワーパーツ", 32, 8, 7],
+  ];
+  const groups = ["石の意味", "カラー", "パーツ", "サイズ"];
+  const subgroups = [
+    meanings,
+    colors,
+    ["スペーサー", "チャーム", "フラワー", "紐（ひも）"],
+  ];
+  const refFile = (n) =>
+    "images/ref-studio/bead-" + String(n).padStart(2, "0") + ".webp";
+  function stoneImage(id) {
+    return refFile(assetMap[id] ?? 6);
+  }
+  function partImage(b) {
+    return (
+      b.refImage ||
+      (extras[b.accessory] ? refFile(extras[b.accessory][1]) : stoneImage(b.id))
+    );
+  }
+  function partName(b) {
+    return (
+      b.refName || extras[b.accessory]?.[0] || stones[b.id]?.name || "天然石"
+    );
+  }
+  const symbol = {
+    photo:
+      '<path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="4"/>',
+    loose: '<circle cx="12" cy="12" r="8"/><path d="M8 12h8"/>',
+    clear: '<path d="M4 6h16M9 3h6m-9 3 1 15h10l1-15"/>',
+    undo: '<path d="M4 10c4-5 13-4 16 6M4 5v5h5"/>',
+    bag: '<path d="m3 4 2 1 3 12h11l2-9H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
+    energy:
+      '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',
+    birth:
+      '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+    settings:
+      '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/>',
+    search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
+  };
+  const ic = (k) =>
+    `<svg viewBox="0 0 24 24" class="rfIc" aria-hidden="true">${symbol[k] || ""}</svg>`;
+  const btn = (a, t, cls = "", attrs = "") =>
+    `<button type="button" class="${cls}" data-act="rf-${a}" ${attrs}>${t}</button>`;
+  const at = (i) => `data-i="${i}"`;
+  let tab = 0,
+    sub = 0,
+    sizeFilter = 0,
+    loose = false,
+    layer = "",
+    roll = 0,
+    tilt = 12,
+    bom = false,
+    picked = -1,
+    quizStep = 0,
+    bStep = 0,
+    birth = ["", "", ""],
+    birthStyle = -1,
+    gender = -1;
+  let scatteredPositions = new WeakMap();
+  const birthdayStone = [43, 40, 25, 7, 27, 14, 42, 30, 26, 0, 17, 24];
+  const inspiration = (a, icon, title, desc = "") =>
+    btn(
+      a,
+      `<i>${ic(icon)}</i><span><b>${title}</b>${desc ? `<small>${desc}</small>` : ""}</span>`,
+      "rfInspire",
+    );
+  function snapshotAndSave(fn) {
+    snapshot();
+    fn();
+    write("design", design);
+  }
+  function redraw(keep = true) {
+    const panel = document.querySelector(".rfProductScroll"),
+      side = document.querySelector(".rfSide");
+    const top = keep ? panel?.scrollTop : 0,
+      left = keep ? side?.scrollTop : 0;
+    const id = document.activeElement?.dataset.rfFocus;
+    render();
+    const next = document.querySelector(".rfProductScroll");
+    if (next) next.scrollTop = top || 0;
+    const nextSide = document.querySelector(".rfSide");
+    if (nextSide) nextSide.scrollTop = left || 0;
+    if (id)
+      document
+        .querySelector(`[data-rf-focus="${CSS.escape(id)}"]`)
+        ?.focus({ preventScroll: true });
+    if (document.querySelector(".rfDialog"))
+      requestAnimationFrame(() => {
+        if (!document.activeElement?.closest(".rfDialog"))
+          document
+            .querySelector('.rfDialog [data-act="rf-close"]')
+            ?.focus({ preventScroll: true });
+      });
+  }
+  const shortNames = {
+    ブラックオブシディアン: "黒曜石",
+    ゴールデンオブシディアン: "金曜石",
+    シルバーオブシディアン: "銀曜石",
+    スモーキークォーツ: "煙水晶",
+  };
+  function beadTile(id, mm, acc) {
+    const b = { id, mm, accessory: acc },
+      n = design.beads.filter(
+        (x) => x.id === id && x.mm === mm && x.accessory === acc && !x.refName,
+      ).length;
+    return btn(
+      "add",
+      `<span class="rfTileImg"><img src="${e(partImage(b))}" style="--px:${mm * 3.5}px" alt=""></span>${n ? `<sup>${n}</sup>` : ""}<b>${e(shortNames[partName(b)] || partName(b))}</b><span><em>${mm}mm</em><i> · </i>${yen(price(id, mm))}</span>`,
+      "rfTile",
+      `${at(id)} data-mm="${mm}" ${acc == null ? "" : `data-accessory="${acc}"`} title="${e(partName(b))} · ${mm}mm" data-rf-focus="tile-${id}-${mm}-${acc ?? "s"}" aria-label="${e(partName(b))} ${mm}mm を追加"`,
+    );
+  }
+  function materials() {
+    if (tab === 2 && sub === 3)
+      return `<div class="rfUtility"><h3>紐（ひも）</h3>${threads.map(([n, c], i) => btn("thread", `<i style="background:${c}"></i>${e(n)} <small>¥0</small>`, "rfThread", `${at(i)} aria-pressed="${design.thread === i}"`)).join("")}</div>`;
+    if (tab === 2) {
+      const ids = [[0, 1, 2], [3, 4], [5]][sub] || [];
+      const visible = ids.filter(
+        (i) => !sizeFilter || extras[i][2] === sizeFilter,
+      );
+      return visible.length
+        ? `<div class="rfGrid">${visible.map((i) => beadTile(extras[i][3], extras[i][2], i)).join("")}</div>`
+        : '<p class="rfNoMatches">このサイズの素材はありません</p>';
+    }
+    const ids = stones
+      .map((_, i) => i)
+      .filter((i) =>
+        tab === 0
+          ? tagList(stones[i]).includes(meanings[sub])
+          : tab === 1
+            ? stones[i].colors.includes(colors[sub])
+            : true,
+      );
+    if (tab === 0 && sub === 0)
+      ids.sort(
+        (a, b) =>
+          Number(b >= 33 && b <= 37) - Number(a >= 33 && a <= 37) || a - b,
+      );
+    const mm = sizeFilter ? [sizeFilter] : [6, 8, 10];
+    return `<div class="rfGrid">${ids.flatMap((i) => mm.map((s) => beadTile(i, s))).join("")}</div>`;
+  }
+  function library() {
+    const tabs = groups
+      .map((v, i) =>
+        btn(
+          "tab",
+          i === 3 ? `${ic("search")}${sizeFilter ? sizeFilter + "mm" : v}` : v,
+          "",
+          `${at(i)} aria-pressed="${i === 3 ? !!sizeFilter : tab === i}"`,
+        ),
+      )
+      .join("");
+    const sizes = sizeFilter
+      ? `<div class="rfSizes">${[6, 8, 10].map((mm) => btn("diameter", mm + "mm", "", `${at(mm)} aria-pressed="${mm === sizeFilter}"`)).join("")}${btn("settings", "手首サイズ")}</div>`
+      : "";
+    return `<aside class="rfLibrary"><div class="rfTabs">${tabs}</div>${sizes}<div class="rfCatalogBody"><div class="rfSide">${subgroups[tab].map((v, i) => btn("sub", v, "", `${at(i)} aria-pressed="${sub === i}"`)).join("")}</div><div class="rfProductScroll">${materials()}</div></div></aside>`;
+  }
+  function ringImages(preview = false) {
+    const list = design.beads;
+    if (!list.length) return "";
+    const diameters = list.map((b) => 2.836 * b.mm);
+    const sum = diameters.reduce((a, b) => a + b, 0);
+    const largest = Math.max(...diameters);
+    const radius = Math.max(largest, sum / (2 * Math.PI));
+    const side = radius * 2 + largest * 1.12;
+    const scattered = loose && !preview;
+    const source = window.ENORA_DESIGNS?.items[design.templateIndex]?.beads;
+    const original =
+      !scattered &&
+      source?.length === list.length &&
+      list.every((bead, i) => bead.refSlot === i);
+    const nativeSpan = original
+      ? sum / source.reduce((acc, item) => acc + item[4], 0)
+      : side;
+    const board = scattered
+      ? Math.max(
+          side,
+          document.querySelector(".rfTray")?.clientWidth ||
+            Math.min(innerWidth * 0.7, 420),
+        )
+      : nativeSpan;
+    let used = 0;
+    const points = diameters.map((d, i) => {
+      if (original)
+        return {
+          x: 100 * source[i][2],
+          y: 100 * source[i][3],
+          angle: source[i][6] - Math.PI / 2,
+        };
+      const angle = scattered
+        ? i * 2.39996
+        : (2 * Math.PI * (used + d / 2)) / sum;
+      const r = scattered
+        ? Math.sqrt((i + 0.5) / list.length) * (board - largest) * 0.46
+        : radius;
+      used += d;
+      if (scattered && scatteredPositions.has(list[i]))
+        return { ...scatteredPositions.get(list[i]), angle };
+      return {
+        x: 50 + (100 * r * Math.cos(angle)) / board,
+        y: 50 + (100 * r * Math.sin(angle)) / board,
+        angle,
+      };
+    });
+    // Frame the actual bead outlines, including a template's transparent margins.
+    let photoWidth = 100;
+    if (preview) {
+      const edges = points.map(({ x }, i) => {
+        const width = original
+          ? 100 * source[i][4]
+          : (100 * diameters[i]) / board;
+        return Math.max(
+          Math.abs(x - 50 - width / 2),
+          Math.abs(x - 50 + width / 2),
+        );
+      });
+      photoWidth =
+        (5000 * Math.min(1, list.length / 14)) / Math.max(...edges, 1);
+    }
+    const rope =
+      !scattered && list.length > 1
+        ? `<svg class="rfCord" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${points.map((p) => p.x + "," + p.y).join(" ")}" fill="none" stroke="${e(threads[design.thread]?.[1] || "#fff")}" stroke-width="${230 / board}" stroke-linejoin="round"/></svg>`
+        : "";
+    const beads = list
+      .map((b, i) => {
+        const { x, y, angle } = points[i];
+        const shape = source?.[b.refSlot];
+        const width = original
+          ? source[i][4] * 100
+          : (100 * diameters[i]) / board;
+        const ratio = shape ? shape[4] / shape[5] : 1;
+        return btn(
+          "pick",
+          `<img draggable="false" src="${e(partImage(b))}" alt="">`,
+          "rfOnTray",
+          `${at(i)} style="left:${x}%;top:${y}%;width:${width}%;aspect-ratio:${ratio};--angle:${angle + Math.PI / 2}rad" aria-label="${e(partName(b))} ${i + 1}粒目" ${preview ? 'tabindex="-1"' : ""}`,
+        );
+      })
+      .join("");
+    return `<div class="rfRing ${preview ? "rfRaised" : ""}" style="--span:${board}px;--photo-width:${photoWidth}%;--turn:${roll}deg;--tilt:${tilt}deg">${rope}${beads}</div>`;
+  }
+  function bill() {
+    const items = new Map();
+    for (const bead of design.beads) {
+      const key = partName(bead) + " " + bead.mm + "mm";
+      if (!items.has(key)) items.set(key, { bead, count: 0 });
+      items.get(key).count++;
+    }
+    return [...items.values()];
+  }
+  function billRows(items) {
+    return `<ul class="rfBillRows">${items.map(({ bead: b, count }) => `<li><img src="${e(partImage(b))}" alt=""><b>${e(partName(b))}</b><small>${b.mm}mm</small><small>${yen(price(b.id, b.mm))}</small><span>×${count}</span><strong>${yen(count * price(b.id, b.mm))}</strong></li>`).join("")}</ul>`;
+  }
+  function summary() {
+    const list = design.beads,
+      items = bill();
+    return `<section class="rfSummary rfGlass"><div class="rfSumHead"><small>デザイン概要</small>${btn("settings", ic("settings"), "rfSettingsIcon", 'aria-label="デザイン設定" title="紐・手首サイズ・追加音"')}</div><div class="rfStats"><strong><small>¥</small>${total(list).toLocaleString("ja-JP")}</strong><div><span>素材数　 <b>${list.length} / 35</b></span><span>推定周長　 <b>${length(list).toFixed(1)}cm</b></span></div></div>${items.length ? `<div class="rfBom">${btn("bill", `使用素材 <small>${items.length}種類</small> <i>${bom ? "⌃" : "⌄"}</i>`, "", `aria-expanded="${bom}"`)}${bom ? billRows(items) : ""}</div>` : ""}<div class="rfSummaryActions">${btn("buy", "今すぐ購入", "rfDark")}${btn("cart", "カートに入れる", "rfDark rfSoftDark")}</div></section>`;
+  }
+  function toolsPanel() {
+    const rows = [
+      ["preview", "photo", "3Dプレビュー"],
+      ["loosen", "loose", loose ? "ブレスレットに戻す" : "ビーズをほどく"],
+      ["clear", "clear", "すべてクリア"],
+      ["undo", "undo", "元に戻す"],
+      ["buy", "bag", "今すぐ購入"],
+    ];
+    return `<section class="rfTools rfGlass"><h3>操作ツール</h3>${rows.map(([a, k, t]) => btn(a, `<i>${ic(k)}</i>${t}`, "rfTool " + (a === "buy" ? "rfBlack" : ""), (!design.beads.length && ["preview", "loosen", "clear"].includes(a)) || (a === "undo" && !designUndo.length) ? "disabled" : "")).join("")}</section>`;
+  }
+  function mobileBar() {
+    const list = design.beads;
+    return `<div class="rfMobileTop"><div class="rfMiniStats">${[
+      ["価格", yen(total(list))],
+      ["周長", length(list).toFixed(1) + "cm"],
+      ["粒数", list.length],
+    ]
+      .map(([t, v]) => `<span><small>${t}</small>${v}</span>`)
+      .join(
+        "",
+      )}</div><div>${btn("cart", "カートに入れる", "rfDark")}${btn("buy", "今すぐ購入", "rfDark rfHot")}</div></div>${list.length ? `<div class="rfMobileBill">${btn("mobileBill", "☷　使用素材　⌄", "rfBillToggle", `aria-expanded="${layer === "mobileBill"}"`)}</div>` : ""}<div class="rfMobileTools"><div>${inspiration("energy", "energy", "エネルギー")}${inspiration("birthday", "birth", "誕生日")}</div><div>${design.beads.length ? `<div class="rfMobileExtra">${btn("preview", ic("photo"), "rfRound", 'aria-label="作品プレビュー"')}${btn("actions", ic("settings"), "rfRound", 'aria-label="操作ツール"')}</div>` : ""}${btn("undo", ic("undo"), "rfRound", 'aria-label="元に戻す"')}${btn("clear", ic("clear"), "rfRound", 'aria-label="すべてクリア"')}</div></div>`;
+  }
+  function panel(inner, title, foot = "") {
+    return `<div class="rfOverlay"><section role="dialog" aria-modal="true" aria-labelledby="rfModalTitle" class="rfDialog"><header><h2 id="rfModalTitle">${title}</h2>${btn("close", "×", "rfX", 'aria-label="閉じる"')}</header><div class="rfDialogBody">${inner}</div><div class="rfDialogFoot">${foot}</div></section></div>`;
+  }
+  function quizModal() {
+    if (quizStep === 5) {
+      const cards = recommendations()
+        .map(({ id, s }) =>
+          btn(
+            "match",
+            `<img src="${stoneImage(id)}" alt=""><span><b>${e(s.name)}</b><small>工房で試す</small></span>`,
+            "rfAnswer",
+            at(id),
+          ),
+        )
+        .join("");
+      return panel(
+        `<h3>${e(meanings[answers[2]])}</h3><p>あなたの願いと色の好みに合わせた天然石です。</p>${cards}<p class="rfTiny">石言葉に基づく提案です。特定の効果を保証するものではありません。</p>`,
+        "エネルギー診断",
+        btn("quizReset", "もう一度診断する", "rfLight"),
+      );
+    }
+    const emojis = ["🌿", "✨", "🌙", "☀️", "💎", "🌸", "🌱", "💫", "🍃", "💜"];
+    return panel(
+      `<h3>${questions[quizStep][0]}</h3><div class="rfAnswers">${questions[quizStep][1].map((s, i) => btn("answer", `<span>${emojis[i]}</span>${e(s)}`, "rfAnswer", `${at(i)} aria-pressed="${answers[quizStep] === i}"`)).join("")}</div>`,
+      "エネルギー診断",
+      `${quizStep ? btn("prev", "前の質問", "rfLight") : ""}<small>${quizStep + 1} / 5</small>`,
+    );
+  }
+  function birthModal() {
+    const year = new Date().getFullYear(),
+      months = Array.from({ length: 12 }, (_, i) => i + 1),
+      days = new Date(
+        Number(birth[0]) || year,
+        Number(birth[1]) || 1,
+        0,
+      ).getDate();
+    let content,
+      foot = "";
+    const options = (nums, i, label) =>
+      `<select aria-label="${label}" data-field="rf-date${i}"><option value="">${label}</option>${nums.map((v) => `<option value="${v}" ${String(v) === birth[i] ? "selected" : ""}>${v}</option>`).join("")}</select>`;
+    if (bStep === 0) {
+      content = `<h3>あなたの誕生日はいつですか？</h3><div class="rfDate">${options(
+        Array.from({ length: 110 }, (_, i) => year - i),
+        0,
+        "年",
+      )}${options(months, 1, "月")}${options(
+        Array.from({ length: days }, (_, i) => i + 1),
+        2,
+        "日",
+      )}</div>`;
+      foot = btn(
+        "birthNext",
+        "次へ",
+        "rfDark",
+        birth.every(Boolean) ? "" : "disabled",
+      );
+    }
+    if (bStep === 1) {
+      content = `<h3>朝型ですか、それとも夜型ですか？</h3>${["🌅　朝型", "🌙　夜型"].map((s, i) => btn("birthStyle", s, "rfAnswer", at(i))).join("")}`;
+      foot = btn("birthPrev", "前へ", "rfLight");
+    }
+    if (bStep === 2) {
+      content = `<h3>性別を教えてください</h3>${["女性", "男性", "回答しない"].map((s, i) => btn("gender", s, "rfAnswer", `${at(i)} aria-pressed="${gender === i}"`)).join("")}`;
+      foot =
+        btn("birthPrev", "前へ", "rfLight") +
+        btn(
+          "birthNext",
+          "ブレスレットを提案する",
+          "rfDark",
+          gender < 0 ? "disabled" : "",
+        );
+    }
+    if (bStep === 3) {
+      const id = birthdayStone[Number(birth[1]) - 1];
+      content = `<h3>${Number(birth[1])}月生まれの方へ</h3><div class="rfBirthResult"><img src="${stoneImage(id)}" alt=""><b>${e(stones[id].name)}</b></div><p>誕生月をイメージしたおすすめの組み合わせです。</p><small>デザイン見本</small>`;
+      foot = btn("birthApply", "このデザインを工房で見る", "rfDark");
+    }
+    return panel(content, "誕生日診断", foot);
+  }
+  function utilities() {
+    if (layer === "mobileBill") {
+      const items = bill();
+      return `<div class="rfBillShade" data-act="rf-close"></div><section class="rfBillCard rfDialog" role="dialog" aria-modal="true" aria-labelledby="rfBillHeading"><header><b id="rfBillHeading">使用素材</b><small>${items.length}種類</small>${btn("close", "×", "rfX", 'aria-label="閉じる"')}</header>${billRows(items)}</section>`;
+    }
+    if (layer === "preview") {
+      return `<section class="rfShowcase rfDialog" role="dialog" aria-modal="true" aria-label="作品プレビュー"><div class="rfPhotoBrand"><b>ENORA-DIY</b><small>DIY Crystal Bracelet Builder</small></div>${btn("close", "×", "rfPhotoClose", 'aria-label="閉じる"')}<div class="rfPhotoStage" tabindex="0" role="group" aria-label="ブレスレット。ドラッグまたは矢印キーで回転">${ringImages(true)}</div><div class="rfPhotoWatermark">ENORA-DIY</div><aside class="rfPhotoNotes"><p>ひと粒ずつ想いをつないで、<br>あなただけのブレスレットに。</p><small>使用素材</small><div>${bill()
+        .map(
+          ({ bead: b }) =>
+            `<figure><img src="${e(partImage(b))}" alt=""><figcaption><b>${e(partName(b))}</b><small>${b.mm}mm</small></figcaption></figure>`,
+        )
+        .join(
+          "",
+        )}</div></aside><div class="rfPhotoCredit"><small>デザイン</small><b>マイデザイン</b></div></section>`;
+    }
+    if (layer === "guide")
+      return panel(
+        '<p>メジャーを手首のいちばん細い部分に沿わせて測ります。</p><img class="rfGuide" src="images/size-guide.webp" alt="手首サイズガイド">',
+        "サイズガイド",
+      );
+    if (layer === "edit") {
+      const b = design.beads[picked];
+      if (!b) return "";
+      return panel(
+        `<div class="rfBirthResult"><img src="${e(partImage(b))}" alt=""><b>${e(partName(b))}　${b.mm} mm</b></div><div class="rfEdit">${btn("left", "前へ移動", "rfLight", picked === 0 ? "disabled" : "")}${btn("right", "後ろへ移動", "rfLight", picked === design.beads.length - 1 ? "disabled" : "")}${btn("remove", "一粒外す", "rfLight")}</div>`,
+        "配列を編集",
+      );
+    }
+    if (layer === "clear")
+      return panel(
+        "<p>選んだ素材をすべて外しますか？</p>",
+        "デザインをクリア",
+        btn("close", "キャンセル", "rfLight") +
+          btn("doClear", "クリアする", "rfDark"),
+      );
+    if (layer === "empty")
+      return panel(
+        "<p>右または下の素材パネルから、お好きな石を選んでください。</p>",
+        "素材を選んでください",
+        btn("close", "工房に戻る", "rfDark"),
+      );
+    if (layer === "max")
+      return panel(
+        "<p>選べる素材は35点までです。デザインを編集してから追加してください。</p>",
+        "材料数の上限",
+        btn("close", "閉じる", "rfDark"),
+      );
+    if (layer === "actions")
+      return panel(
+        `${toolsPanel()}${btn("settings", "紐と手首サイズ", "rfLight")}`,
+        "デザインの操作",
+      );
+    if (layer === "settings")
+      return panel(
+        `<label>手首周り <select data-field="rf-wrist">${opts(
+          Array.from({ length: 21 }, (_, i) => 12 + i / 2),
+          design.wrist,
+        )}</select> cm</label>${btn("guide", "サイズガイド", "rfLight")}<h3>紐（ひも）</h3><div class="rfUtility">${threads.map(([n, c], i) => btn("thread", `<i style="background:${c}"></i>${n} <small>¥0</small>`, "rfThread", `${at(i)} aria-pressed="${design.thread === i}"`)).join("")}</div>${btn("sound", sound ? "追加音をオフにする" : "追加音をオンにする", "rfLight")}`,
+        "デザイン設定",
+      );
+    return "";
+  }
+  function workspace(modal = "") {
+    const bg = layer === "preview" ? "rfPhotoMode" : "";
+    return `<div class="rfStudio ${bg}"><div class="rfLeftColumn"><div class="rfBrand"><h1>ENORA-DIY</h1><small>DIY Crystal Bracelet Builder</small></div><div class="rfIdeas rfGlass"><small>デザインのヒント</small>${inspiration("energy", "energy", "エネルギー診断", "5つの質問で天然石を選ぶ")}${inspiration("birthday", "birth", "誕生日診断", "誕生日から天然石を探す")}</div>${toolsPanel()}</div><div class="rfTray"><span class="rfWord">ENORA-DIY</span>${design.beads.length ? ringImages() : `<span class="rfHint"><b class="rfDeskHint">右のビーズを選んで追加</b><b class="rfMobHint">下のビーズを選んで追加</b><i>→</i></span>`}</div>${summary()}${mobileBar()}${library()}${modal || utilities()}</div>`;
+  }
+  function noteFocus() {
+    requestAnimationFrame(() =>
+      document
+        .querySelector('.rfDialog [data-act="rf-close"]')
+        ?.focus({ preventScroll: true }),
+    );
+  }
+  function beadRects() {
+    return [...document.querySelectorAll(".rfTray .rfOnTray")].map((el) =>
+      el.getBoundingClientRect(),
+    );
+  }
+  function settleBeads(previous, newIndex) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll(".rfTray .rfOnTray").forEach((node, i) => {
+      if (!previous[i] || i === newIndex) return;
+      const now = node.getBoundingClientRect();
+      node.animate(
+        [
+          {
+            translate: `${previous[i].x - now.x}px ${previous[i].y - now.y}px`,
+          },
+          { translate: "0 0" },
+        ],
+        { duration: 360, easing: "cubic-bezier(.17,.75,.28,1)" },
+      );
+    });
+  }
+  function animateNewBead(origin) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const target = document.querySelector(".rfTray .rfOnTray:last-child");
+    if (!target || !target.animate) return;
+    const end = target.getBoundingClientRect();
+    const dx = origin.x + origin.width / 2 - end.x - end.width / 2;
+    const dy = origin.y + origin.height / 2 - end.y - end.height / 2;
+    target.animate(
+      [
+        { translate: `${dx}px ${dy}px`, scale: 0.75, opacity: 0.8 },
+        { translate: "0 -6px", scale: 1.08, offset: 0.78 },
+        { translate: "0 0", scale: 1, opacity: 1 },
+      ],
+      { duration: 370, easing: "cubic-bezier(.2,.72,.3,1)" },
+    );
+  }
+  function click(action, el) {
+    if (!action?.startsWith("rf-")) return false;
+    const a = action.slice(3),
+      i = Number(el.dataset.i),
+      list = design.beads;
+    let keep = true;
+    let origin;
+    const prior = ["add", "loosen", "undo", "doClear", "remove"].includes(a)
+      ? beadRects()
+      : [];
+    switch (a) {
+      case "diameter":
+        sizeFilter = i;
+        keep = false;
+        break;
+      case "tab":
+        if (i === 3) sizeFilter = sizeFilter ? 0 : 6;
+        else {
+          tab = i;
+          sub = 0;
+          sizeFilter = 0;
+        }
+        keep = false;
+        break;
+      case "sub":
+        sub = i;
+        keep = false;
+        break;
+      case "add":
+        if (list.length >= 35) {
+          layer = "max";
+          break;
+        }
+        size = Number(el.dataset.mm);
+        origin = el.querySelector("img").getBoundingClientRect();
+        add(i);
+        if (el.dataset.accessory != null) {
+          list.at(-1).accessory = Number(el.dataset.accessory);
+          write("design", design);
+        }
+        break;
+      case "pick":
+        if (layer === "preview") return true;
+        picked = i;
+        layer = "edit";
+        break;
+      case "loosen":
+        loose = !loose;
+        scatteredPositions = new WeakMap();
+        layer = "";
+        break;
+      case "left":
+      case "right": {
+        const to = picked + (a === "left" ? -1 : 1);
+        if (to < 0 || to >= list.length) return true;
+        snapshotAndSave(() => {
+          [list[picked], list[to]] = [list[to], list[picked]];
+        });
+        picked = to;
+        break;
+      }
+      case "remove":
+        snapshotAndSave(() => list.splice(picked, 1));
+        picked = -1;
+        layer = "";
+        break;
+      case "doClear":
+        snapshotAndSave(() => {
+          design.beads = [];
+        });
+        picked = -1;
+        layer = "";
+        break;
+      case "clear":
+        if (!list.length) return true;
+        layer = "clear";
+        break;
+      case "undo":
+        if (designUndo.length) {
+          design = designUndo.pop();
+          picked = -1;
+          selected = -1;
+          write("design", design);
+        }
+        layer = "";
+        break;
+      case "mobileBill":
+        layer = layer === "mobileBill" ? "" : "mobileBill";
+        break;
+      case "bill":
+        bom = !bom;
+        break;
+      case "preview":
+        if (list.length) {
+          roll = 0;
+          tilt = 12;
+          layer = "preview";
+        } else layer = "empty";
+        break;
+      case "settings":
+      case "actions":
+      case "guide":
+        layer = a;
+        break;
+      case "sound":
+        sound = !sound;
+        break;
+      case "thread":
+        snapshotAndSave(() => {
+          design.thread = i;
+        });
+        break;
+      case "energy":
+        layer = "";
+        quizStep = 0;
+        answers = [];
+        go("quiz");
+        noteFocus();
+        return true;
+      case "birthday":
+        layer = "";
+        bStep = 0;
+        birth = ["", "", ""];
+        gender = -1;
+        go("birthday");
+        noteFocus();
+        return true;
+      case "answer":
+        answers[quizStep] = i;
+        quizStep = Math.min(5, quizStep + 1);
+        break;
+      case "prev":
+        quizStep = Math.max(0, quizStep - 1);
+        break;
+      case "quizReset":
+        quizStep = 0;
+        answers = [];
+        break;
+      case "match":
+        if (list.length >= 35) {
+          go("studio");
+          requestAnimationFrame(() => {
+            layer = "max";
+            redraw();
+          });
+          return true;
+        }
+        size = 8;
+        add(i);
+        layer = "";
+        go("studio");
+        return true;
+      case "birthNext":
+        if (bStep === 0 && !birth.every(Boolean)) return true;
+        if (bStep === 2 && gender < 0) return true;
+        bStep++;
+        break;
+      case "birthPrev":
+        bStep = Math.max(0, bStep - 1);
+        break;
+      case "birthStyle":
+        birthStyle = i;
+        bStep = 2;
+        break;
+      case "gender":
+        gender = i;
+        break;
+      case "birthApply": {
+        const primary = birthdayStone[Number(birth[1]) - 1],
+          companion = birthStyle === 0 ? 7 : 12;
+        snapshotAndSave(() => {
+          design.beads = Array.from({ length: 20 }, (_, n) => ({
+            id: n % 4 === 0 ? companion : primary,
+            mm: 8,
+          }));
+        });
+        loose = false;
+        layer = "";
+        go("studio");
+        return true;
+      }
+      case "close":
+        layer = "";
+        if (mainPage() === "quiz" || mainPage() === "birthday") {
+          go("studio");
+          return true;
+        }
+        break;
+      case "buy":
+      case "cart":
+        if (!list.length) {
+          layer = "empty";
+          break;
+        }
+        cart.push(structuredClone(design));
+        write("cart", cart);
+        layer = "";
+        go(a === "buy" ? "checkout" : "cart");
+        return true;
+      default:
+        return false;
+    }
+    redraw(keep);
+    if (prior.length) settleBeads(prior, origin ? list.length - 1 : -1);
+    if (origin) animateNewBead(origin);
+    return true;
+  }
+  function change(field, el) {
+    if (!field?.startsWith("rf-")) return false;
+    if (field === "rf-wrist")
+      snapshotAndSave(() => {
+        design.wrist = Number(el.value);
+      });
+    else if (field.startsWith("rf-date")) {
+      birth[Number(field.slice(-1))] = el.value;
+      const maxDay = new Date(
+        Number(birth[0]) || 2024,
+        Number(birth[1]) || 1,
+        0,
+      ).getDate();
+      if (Number(birth[2]) > maxDay) birth[2] = "";
+    } else return false;
+    redraw();
+    return true;
+  }
+  function turnPhoto(angle, incline) {
+    roll = angle;
+    tilt = Math.max(-45, Math.min(58, incline));
+    const ring = document.querySelector(".rfRaised");
+    ring?.style.setProperty("--turn", roll + "deg");
+    ring?.style.setProperty("--tilt", tilt + "deg");
+  }
+  let gesture = null;
+  document.addEventListener("pointerdown", (ev) => {
+    const node = ev.target.closest(".rfPhotoStage, .rfTray .rfOnTray");
+    if (!node || !ev.isPrimary || ev.button !== 0) return;
+    gesture = {
+      node,
+      id: ev.pointerId,
+      x: ev.clientX,
+      y: ev.clientY,
+      roll,
+      tilt,
+      moved: false,
+    };
+    node.setPointerCapture(ev.pointerId);
+  });
+  document.addEventListener("pointermove", (ev) => {
+    if (ev.pointerId !== gesture?.id) return;
+    const { node, x, y } = gesture;
+    const dx = ev.clientX - x,
+      dy = ev.clientY - y;
+    if (!gesture.moved && Math.hypot(dx, dy) < 5) return;
+    gesture.moved = true;
+    if (node.matches(".rfPhotoStage"))
+      turnPhoto(gesture.roll + dx * 0.65, gesture.tilt - dy * 0.3);
+    else {
+      node.style.translate = dx + "px " + dy + "px";
+      node.style.zIndex = 4;
+    }
+  });
+  function finishGesture(ev) {
+    if (ev.pointerId !== gesture?.id) return;
+    const { node, moved } = gesture;
+    gesture = null;
+    if (node.hasPointerCapture(ev.pointerId))
+      node.releasePointerCapture(ev.pointerId);
+    node.style.translate = node.style.zIndex = "";
+    if (!moved || ev.type !== "pointerup" || node.matches(".rfPhotoStage"))
+      return;
+    // A drag followed by pointerup also dispatches a click on the captured bead.
+    node.addEventListener("click", (e) => e.stopPropagation(), { once: true });
+    const from = Number(node.dataset.i);
+    if (loose) {
+      const board = node.closest(".rfRing").getBoundingClientRect();
+      const pct = (n, start) =>
+        Math.max(5, Math.min(95, (100 * (n - start)) / board.width));
+      scatteredPositions.set(design.beads[from], {
+        x: pct(ev.clientX, board.x),
+        y: pct(ev.clientY, board.y),
+      });
+      redraw();
+      return;
+    }
+    const targets = beadRects();
+    let to = from,
+      closest = Infinity;
+    targets.forEach((r, i) => {
+      const d = Math.hypot(
+        r.x + r.width / 2 - ev.clientX,
+        r.y + r.height / 2 - ev.clientY,
+      );
+      if (d < closest && d < Math.max(20, r.width)) {
+        to = i;
+        closest = d;
+      }
+    });
+    if (from !== to) {
+      snapshotAndSave(() => {
+        const [bead] = design.beads.splice(from, 1);
+        design.beads.splice(to, 0, bead);
+      });
+      redraw();
+    }
+  }
+  document.addEventListener("pointerup", finishGesture);
+  document.addEventListener("pointercancel", finishGesture);
+  document.addEventListener("keydown", (ev) => {
+    const dlg = document.querySelector(".rfDialog");
+    if (!dlg) return;
+    if (ev.target.matches(".rfPhotoStage") && ev.key.startsWith("Arrow")) {
+      ev.preventDefault();
+      turnPhoto(
+        roll +
+          (ev.key === "ArrowRight" ? 10 : ev.key === "ArrowLeft" ? -10 : 0),
+        tilt + (ev.key === "ArrowDown" ? 5 : ev.key === "ArrowUp" ? -5 : 0),
+      );
+      return;
+    }
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      dlg.querySelector('[data-act="rf-close"]').click();
+    } else if (ev.key === "Tab") {
+      const els = [
+        ...dlg.querySelectorAll(
+          'button:not(:disabled),input,select,[tabindex="0"]',
+        ),
+      ].filter((n) => n.tabIndex !== -1);
+      if (!els.length) return;
+      if (ev.shiftKey && document.activeElement === els[0]) {
+        ev.preventDefault();
+        els.at(-1).focus();
+      } else if (!ev.shiftKey && document.activeElement === els.at(-1)) {
+        ev.preventDefault();
+        els[0].focus();
+      }
+    }
+  });
+  window.addEventListener("hashchange", () => {
+    layer = "";
+    gesture = null;
+    if (location.hash === "#quiz" || location.hash === "#birthday") noteFocus();
+  });
+  window.RefStudio = {
+    studio: () => workspace(),
+    quiz: () => workspace(quizModal()),
+    birthday: () => workspace(birthModal()),
+    click,
+    change,
+    stoneImage,
+    partName,
+    partImage,
+  };
+})();

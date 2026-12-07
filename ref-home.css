@@ -1,0 +1,757 @@
+body {
+  background: #fff;
+  color: #151515;
+  font-family: Nunito, "Yu Gothic", "Meiryo", sans-serif;
+}
+body:has(.mvHome),
+body:has(.mvPopular) {
+  --serif:
+    Georgia, "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP",
+    "Noto Serif SC", serif;
+}
+.mvTicker {
+  height: 30px;
+  position: sticky;
+  top: 0;
+  z-index: 21;
+  white-space: nowrap;
+  overflow: hidden;
+  background: #111;
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 30px;
+  letter-spacing: 0;
+}
+.mvTicker > span {
+  display: inline-flex;
+  width: max-content;
+  animation: mvTicker 58s linear infinite;
+}
+.mvTicker b {
+  padding-right: 75px;
+}
+@keyframes mvTicker {
+  to {
+    transform: translateX(-42.857%);
+  }
+}
+.mvDock {
+  position: fixed;
+  z-index: 29;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 18px;
+  width: min(640px, 90vw);
+  height: 32px;
+  padding: 2px 9px;
+  border: 1px solid #ffffffdc;
+  background: #fdfcfb91;
+  box-shadow: 0 10px 30px #0001;
+  border-radius: 30px;
+  backdrop-filter: blur(15px);
+}
+.mvDock.withTicker {
+  top: 48px;
+}
+.mvDock a {
+  width: 76px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  border-radius: 18px;
+  color: #8a8a8a;
+  font-size: 11px;
+  font-weight: 750;
+  background: #ffffffac;
+  box-shadow: 0 1px 5px #00000009;
+  text-decoration: none;
+}
+.mvDock a[aria-current="page"],
+.mvDock a:hover {
+  color: #111;
+  background: #fffffff2;
+}
+.mvIcon {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vertical-align: middle;
+}
+.mvDock svg {
+  display: none;
+}
+.mvHome,
+.mvPopular,
+.mvFoot {
+  background: #fff;
+  color: #111;
+}
+.mvHome h1,
+.mvHome h2,
+.mvHome h3,
+.mvPopular h1,
+.mvPopular h3,
+.mvChatCard h2 {
+  font-family: var(--serif);
+  font-weight: 750;
+  letter-spacing: 0;
+}
+.mvHome h2 {
+  font-size: 20px;
+  line-height: 28px;
+}
+.mvHero {
+  width: 100%;
+  height: 46.875vw;
+  position: relative;
+  color: white;
+  background: #9c9589;
+  overflow: hidden;
+}
+.mvSlide,
+.mvSlide > img,
+.mvSlide > a {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mvSlide {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.55s;
+}
+.mvSlide.active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
+}
+.mvSlide img {
+  object-fit: cover;
+  object-position: center;
+}
+.mvSlide > a {
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #0000004d;
+  text-align: center;
+  text-decoration: none;
+}
+.mvSlide a div {
+  max-width: min(448px, 90%);
+}
+.mvHero h1 {
+  font-size: 30px;
+  line-height: 36px;
+}
+.mvSlide p {
+  font-size: 16px;
+  line-height: 24px;
+  margin: 12px 0 20px;
+  font-weight: 550;
+}
+.mvSlide a span,
+.mvBlackLink,
+.mvMore,
+.mvDark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: white;
+  color: #111;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 12px 28px;
+  line-height: 20px;
+}
+.mvDots {
+  position: absolute;
+  z-index: 2;
+  bottom: 12px;
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+}
+.mvDots button {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.mvDots button:before {
+  content: "";
+  border-radius: 50%;
+  background: #ffffff59;
+  border: 1px solid #ffffff85;
+  width: 8px;
+  height: 8px;
+}
+.mvDots button[aria-pressed="true"]:before {
+  background: white;
+}
+.mvMatch {
+  text-align: center;
+  padding: 32px 20px 0;
+}
+.mvMatch h2 {
+  line-height: 30px;
+  font-weight: 900;
+}
+.mvMatch > p {
+  font-size: 12px;
+  color: #999;
+  margin: 5px 0 20px;
+  line-height: 19px;
+}
+.mvMatch > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.mvMatch a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 16px;
+  overflow: hidden;
+  min-height: 134px;
+  color: white;
+  background:
+    linear-gradient(#0004, #0004),
+    var(--bg) center/cover;
+  text-shadow: 0 1px 3px #0002;
+  padding: 15px 10px;
+  box-shadow: 0 1px 5px #0001;
+}
+.mvMatch i {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff45;
+  display: grid;
+  place-items: center;
+}
+.mvMatch strong {
+  font-weight: 850;
+}
+.mvMatch small {
+  font-size: 11px;
+}
+.mvPopularHome,
+.mvPicks {
+  padding: 32px 48px;
+}
+.mvHome .mvPopularHome > h2,
+.mvPicks > h2 {
+  text-align: center;
+  margin: 0 0 18px;
+}
+.mvGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.mvDesignCard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #0000000d;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px #0000000f;
+  background: white;
+}
+.mvImageLink {
+  display: block;
+  padding: 0;
+  width: 100%;
+  line-height: 0;
+}
+.mvArt {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #fafafa;
+}
+.mvArt img {
+  position: absolute;
+  object-fit: contain;
+  max-width: none;
+  pointer-events: none;
+}
+.mvCardText {
+  padding: 14px;
+  display: grid;
+  gap: 6px;
+}
+.mvCardText h3 {
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mvCardText p,
+.mvCardText small {
+  font-size: 10px;
+  color: #888;
+  line-height: 15px;
+}
+.mvCardText small {
+  text-align: center;
+}
+.mvDark,
+.mvBlackLink,
+.mvMore {
+  background: #111;
+  color: white;
+}
+.mvCardText .mvDark {
+  margin-top: 4px;
+  padding: 8px;
+  min-height: 35px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.mvMore {
+  display: flex;
+  width: min(420px, 100%);
+  margin: 28px auto 0;
+  min-height: 50px;
+}
+.mvPopular {
+  padding: 30px 48px 90px;
+}
+.mvPopHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.mvPopHead h1 {
+  font-size: 30px;
+}
+.mvPopHead p {
+  font-size: 14px;
+  color: #888;
+}
+.mvSort {
+  display: flex;
+  gap: 4px;
+  background: #f4f4f4;
+  padding: 4px;
+  border-radius: 32px;
+}
+.mvSort button {
+  padding: 7px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 24px;
+  color: #888;
+}
+.mvSort button[aria-pressed="true"] {
+  background: #111;
+  color: #fff;
+}
+.mvStory {
+  padding: 32px 48px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+.mvStory.reverse > img {
+  order: 2;
+}
+.mvStory > img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.mvStory h2,
+.mvReasons h2 {
+  font-size: 30px;
+  line-height: 1.3;
+}
+.mvStory p {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 16px 0 20px;
+  max-width: 580px;
+}
+.mvBlackLink {
+  font-size: 13px;
+  padding: 10px 20px;
+}
+.mvPicks > h2 {
+  margin-bottom: 16px;
+}
+.mvPicksWrap {
+  position: relative;
+}
+.mvRail {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.mvRail a {
+  scroll-snap-align: start;
+  flex: 0 0 160px;
+  height: 240px;
+  overflow: hidden;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 1px 2px #0000000d;
+  text-align: center;
+}
+.mvRail img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.mvRail b,
+.mvRail small {
+  display: block;
+  font-size: 13px;
+  margin-top: 5px;
+}
+.mvRail small {
+  font-size: 12px;
+  color: #777;
+}
+.mvPrev,
+.mvNext {
+  position: absolute;
+  top: 43%;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px #0002;
+  width: 32px;
+  height: 32px;
+  font-size: 22px;
+  line-height: 1;
+}
+.mvPrev {
+  left: -10px;
+}
+.mvNext {
+  right: -10px;
+}
+.mvReasons {
+  padding: 40px 48px;
+  text-align: center;
+}
+.mvReasons h2 {
+  margin: 0 0 42px;
+}
+.mvReasons > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.mvReasons figure {
+  margin: 0;
+}
+.mvReasons img {
+  width: 100%;
+  border-radius: 14px;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.mvReasons figcaption {
+  font-weight: 750;
+  margin-top: 8px;
+}
+.mvFoot {
+  padding: 50px 24px 35px;
+  background: #fafafa;
+  border-top: 1px solid #eee;
+  text-align: center;
+  font-size: 12px;
+  color: #555;
+}
+.mvFootRow {
+  display: flex;
+  justify-content: center;
+  gap: 60px;
+}
+.mvFoot h3 {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #222;
+  margin: 0 0 13px;
+}
+.mvNetworks,
+.mvPay,
+.mvFootLinks {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.mvNetworks button,
+.mvPay span {
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-weight: 750;
+}
+.mvFootRow small {
+  display: block;
+  margin-top: 8px;
+}
+.mvFootLinks {
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 36px auto 16px;
+}
+.mvFootLinks button,
+.mvFootLinks a {
+  font: inherit;
+  padding: 0;
+}
+.mvPreviewNote {
+  color: #888;
+  font-size: 10px;
+}
+.mvChatBtn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  border-radius: 50%;
+  z-index: 25;
+  background: #111;
+  color: #fff;
+  width: 48px;
+  height: 48px;
+  box-shadow: 0 4px 12px #0003;
+}
+.mvChatShade {
+  position: fixed;
+  inset: 0;
+  background: #0007;
+  backdrop-filter: blur(4px);
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.mvChatCard {
+  background: #fffdfb;
+  border-radius: 32px;
+  padding: 28px 20px 20px;
+  width: min(420px, 100%);
+  text-align: center;
+}
+.mvChatCard h2 {
+  font-size: 18px;
+  margin: 20px 0 6px;
+}
+.mvChatCard > p,
+.mvChatCard small {
+  font-size: 11px;
+  color: #888;
+}
+.mvMail {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 15px 26px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 16px;
+  text-align: left;
+  margin: 20px 0;
+}
+.mvMail b,
+.mvMail small {
+  display: block;
+}
+.mvChatCard > .mvDark {
+  width: 100%;
+}
+@media (max-width: 1023px) and (min-width: 768px) {
+  .mvGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mvPopularHome,
+  .mvPicks,
+  .mvStory,
+  .mvReasons,
+  .mvPopular {
+    padding-inline: 24px;
+  }
+}
+@media (max-width: 767px) {
+  .mvDock,
+  .mvDock.withTicker {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    height: 58px;
+    padding: 2px 5px 3px;
+    gap: 3px;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+    background: #ebe7dfdf;
+    box-shadow: 0 -3px 12px #0001;
+  }
+  .mvDock a {
+    width: auto;
+    flex: 1;
+    height: 47px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    color: #979692;
+    font-size: 10px;
+    white-space: nowrap;
+    background: #ffffff87;
+  }
+  .mvDock svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+  }
+  .mvSlide a div {
+    max-width: 89%;
+  }
+  .mvHero h1 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .mvSlide p {
+    font-size: 10px;
+    line-height: 14px;
+    margin: 4px 0 8px;
+  }
+  .mvSlide a span {
+    font-size: 11px;
+    padding: 6px 16px;
+    line-height: 16px;
+  }
+  .mvMatch a {
+    min-height: 148px;
+    gap: 6px;
+  }
+  .mvMatch small {
+    max-width: 150px;
+  }
+  .mvPopularHome,
+  .mvPicks {
+    padding: 32px 12px;
+  }
+  .mvGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .mvCardText {
+    padding: 12px;
+    gap: 6px;
+  }
+  .mvCardText h3 {
+    font-size: 14px;
+  }
+  .mvCardText p,
+  .mvCardText small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mvPopHead h1 {
+    font-size: 24px;
+  }
+  .mvPopular {
+    padding: 24px 12px 80px;
+  }
+  .mvSort button {
+    padding: 6px 10px;
+  }
+  .mvStory,
+  .mvStory.reverse {
+    grid-template-columns: 1fr;
+    padding: 24px 0;
+    gap: 0;
+  }
+  .mvStory > img {
+    border-radius: 0;
+  }
+  .mvStory > div {
+    padding: 24px 16px;
+  }
+  .mvStory h2 {
+    font-style: italic;
+  }
+  .mvStory.reverse > img {
+    order: 0;
+  }
+  .mvStory h2,
+  .mvReasons h2 {
+    font-size: 22px;
+  }
+  .mvReasons {
+    padding: 40px 12px;
+  }
+  .mvReasons > div {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .mvReasons figcaption {
+    font-size: 15px;
+  }
+  .mvReasons h2 {
+    margin-bottom: 18px;
+  }
+  .mvChatBtn {
+    bottom: 92px;
+    right: 16px;
+  }
+  .mvFoot {
+    padding: 30px 14px 84px;
+  }
+  .mvFootRow {
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+  .mvChatCard {
+    border-radius: 28px 28px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mvTicker > span {
+    animation: none;
+  }
+  .mvSlide {
+    transition: none;
+  }
+}

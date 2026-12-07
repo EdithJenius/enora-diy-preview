@@ -1,0 +1,1339 @@
+.rfStudio {
+  --rfInk: #121212;
+  --rfGlass: rgba(255, 254, 252, 0.62);
+  --rfLeft: clamp(220px, 19vw, 300px);
+  --rfRight: clamp(280px, 24vw, 360px);
+  --rfCenter: calc(50% - clamp(22px, 1.7vw, 28px));
+  font:
+    13px/1.42 "Nunito",
+    Arial,
+    "Yu Gothic",
+    "Meiryo",
+    sans-serif;
+  position: fixed;
+  inset: 30px 0 0;
+  z-index: 1;
+  overflow: hidden;
+  color: var(--rfInk);
+  background: radial-gradient(
+    circle at 52% 20%,
+    #fbfaf5 0%,
+    #f0f0f0 48%,
+    #e5e5e5 100%
+  );
+  text-align: left;
+}
+.rfStudio * {
+  box-sizing: border-box;
+}
+.rfStudio button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  margin: 0;
+  background: none;
+}
+.rfStudio button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.rfStudio h1,
+.rfStudio h2,
+.rfStudio h3,
+.rfStudio p {
+  margin: 0;
+}
+.rfStudio input,
+.rfStudio select {
+  font: inherit;
+}
+.rfStudio h3 {
+  font-size: 14px;
+  line-height: 1.5;
+  font-family: inherit;
+}
+.rfStudio .rfIc {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.rfStudio .rfGlass,
+.rfLibrary {
+  background: var(--rfGlass);
+  backdrop-filter: blur(13px);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 22px;
+  box-shadow:
+    0 13px 36px #33333312,
+    inset 0 1px 1px white;
+}
+.rfLeftColumn {
+  position: absolute;
+  inset: 0 auto 0 2.2%;
+  width: var(--rfLeft);
+  overflow: auto;
+  padding: 32px 0 10px;
+  scrollbar-width: none;
+}
+.rfBrand {
+  height: 86px;
+}
+.rfBrand h1 {
+  font:
+    700 clamp(22px, 2.1vw, 34px) / 1 Georgia,
+    serif;
+  letter-spacing: 0.08em;
+  color: #171717;
+}
+.rfBrand small {
+  display: block;
+  margin-top: 6px;
+  letter-spacing: 0.13em;
+  color: #888;
+  font-size: 13px;
+}
+.rfBrand:after {
+  content: "";
+  display: block;
+  margin-top: 20px;
+  height: 5px;
+  width: 58px;
+  background: #171717;
+  border-radius: 4px;
+}
+.rfIdeas,
+.rfTools {
+  padding: 14px;
+}
+.rfIdeas > small,
+.rfSummary > small {
+  display: block;
+  font-weight: 800;
+  font-size: 10px;
+  color: #888;
+  letter-spacing: 0.14em;
+  margin-bottom: 14px;
+}
+.rfStudio .rfInspire {
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: #ffffff86;
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+.rfInspire + .rfInspire {
+  margin-top: 10px;
+}
+.rfInspire i,
+.rfTool i,
+.rfRound {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #f6f5f277;
+  border-radius: 50%;
+  font-style: normal;
+}
+.rfInspire span {
+  min-width: 0;
+}
+.rfInspire b,
+.rfInspire small {
+  display: block;
+}
+.rfInspire b {
+  font-size: 12px;
+}
+.rfInspire small {
+  font-size: 10px;
+  margin-top: 2px;
+  color: #707070;
+}
+.rfTools {
+  margin-top: 36px;
+}
+.rfTools h3 {
+  font:
+    800 14px/1.45 Arial,
+    "Meiryo",
+    sans-serif;
+  margin: 0 0 15px;
+}
+.rfStudio .rfTool {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  min-height: 48px;
+  width: 100%;
+  background: #fffdfaab;
+  border-radius: 13px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 6px 13px #33221108;
+}
+.rfTool + .rfTool {
+  margin-top: 0;
+}
+.rfTool + .rfBlack {
+  margin-top: 6px;
+}
+.rfTool i {
+  background: #fff9;
+}
+.rfStudio .rfBlack,
+.rfStudio .rfDark {
+  color: white;
+  background: #101010;
+}
+.rfBlack i {
+  background: #fff2;
+}
+.rfStudio .rfDark,
+.rfStudio .rfLight {
+  min-height: 38px;
+  padding: 8px 16px;
+  font-weight: 750;
+  border-radius: 22px;
+}
+.rfStudio .rfLight {
+  background: #f6f3ef;
+  border: 1px solid #ded9d4;
+}
+.rfStudio .rfSoftDark {
+  background: #393939;
+}
+.rfTray {
+  position: absolute;
+  left: var(--rfCenter);
+  top: calc(50% - 97px);
+  transform: translate(-50%, -50%);
+  width: min(30vw, 480px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.rfWord {
+  color: #c5c5c5;
+  opacity: 0.85;
+  font:
+    700 clamp(26px, 3vw, 48px) / 1 Georgia,
+    serif;
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rfHint {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+}
+.rfHint b {
+  display: block;
+  border-radius: 20px;
+  background: rgba(44, 49, 46, 0.72);
+  color: #fff;
+  padding: 9px 15px;
+  font-size: 12px;
+}
+.rfHint i {
+  display: block;
+  font: 22px/1.25 Arial;
+  color: white;
+  text-shadow: 0 2px 4px #555;
+  margin-top: 4px;
+}
+.rfHint .rfMobHint {
+  display: none;
+}
+.rfRing {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(var(--span), 100%);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.rfCord {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 1px #322a203b);
+}
+.rfStudio .rfOnTray {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  pointer-events: auto;
+  touch-action: none;
+  border-radius: 50%;
+}
+.rfOnTray img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: rotate(var(--angle)) scale(1.08);
+  user-select: none;
+}
+.rfTray .rfOnTray {
+  filter: drop-shadow(2.5px 5px 3.5px #0007) drop-shadow(1px 2px 1.5px #0005);
+}
+.rfTray .rfOnTray:hover {
+  z-index: 2;
+}
+.rfStudio .rfSummary {
+  position: absolute;
+  bottom: 8px;
+  left: var(--rfCenter);
+  transform: translateX(-50%);
+  width: min(640px, 46vw);
+  max-height: 45%;
+  overflow-y: auto;
+  background: rgba(253, 252, 251, 0.88);
+  padding: 18px;
+}
+.rfSummary > small {
+  margin-bottom: 10px;
+}
+.rfStats,
+.rfBom button,
+.rfBom li,
+.rfMobileTop,
+.rfMobileTop > div,
+.rfMobileTools,
+.rfMobileTools > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rfStats {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dedcda88;
+}
+.rfStats strong {
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 500;
+}
+.rfStats span {
+  display: block;
+  text-align: right;
+  font-size: 11px;
+  color: #999;
+  margin: 5px 0;
+  font-weight: 700;
+}
+.rfStats span b {
+  font-size: 13px;
+  color: #333;
+  font-weight: 500;
+}
+.rfSummaryActions {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+.rfBom {
+  margin-top: 8px;
+  border-top: 1px solid #ddd9d577;
+  padding-top: 9px;
+}
+.rfBom button {
+  width: 100%;
+  background: #eeecea;
+  border-radius: 10px;
+  padding: 8px;
+  text-align: left;
+  font-weight: 700;
+}
+.rfBom small {
+  margin-right: auto;
+  color: #777;
+}
+.rfBom ul {
+  overflow-y: auto;
+  max-height: 95px;
+  margin: 5px 0;
+  padding: 0 5px;
+}
+.rfBom li {
+  font-size: 11px;
+  padding: 2px 0;
+}
+.rfLibrary {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  bottom: 0;
+  width: var(--rfRight);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.rfTabs {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 10px 12px 4px;
+  border-bottom: 1px solid #fff;
+  gap: 4px;
+}
+.rfStudio .rfTabs button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+  padding: 6px 10px;
+  min-height: 34px;
+  color: #888;
+  background: #fcfbfa;
+  border-radius: 20px;
+  font-weight: 750;
+  white-space: nowrap;
+  box-shadow: 0 3px 7px #00000008;
+}
+.rfTabs .rfIc {
+  width: 13px;
+  height: 13px;
+}
+.rfStudio .rfTabs [aria-pressed="true"] {
+  color: #111;
+  box-shadow: 0 2px 6px #0002;
+}
+.rfCatalogBody {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+.rfSide {
+  width: 75px;
+  flex: none;
+  padding: 2px 6px 20px;
+  overflow-y: auto;
+  background: linear-gradient(90deg, #f5f4f288, #fffffd55);
+  scrollbar-width: thin;
+}
+.rfStudio .rfSide button {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  border-radius: 13px;
+  padding: 8px 4px;
+  margin-bottom: 4px;
+  background: #fdfcfbbb;
+  color: #777;
+  font-weight: 700;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.rfStudio .rfSide [aria-pressed="true"] {
+  color: #111;
+  border: 1px solid #222;
+  background: #eeeee8;
+}
+.rfProductScroll {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 10px 14px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #c5c4c255 transparent;
+}
+.rfGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+}
+.rfStudio .rfTile {
+  position: relative;
+  min-width: 0;
+  height: 97px;
+  padding: 8px 3px;
+  border: 1px solid #f0f0ed;
+  border-radius: 12px;
+  background: #fdfcfb;
+  box-shadow: 0 2px 8px #00000004;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  line-height: 1.25;
+  text-align: center;
+  transition: transform 0.12s;
+}
+.rfTile:active {
+  transform: scale(0.96);
+}
+.rfTileImg {
+  height: 38px;
+  width: 38px;
+  margin-bottom: 4px;
+  display: grid;
+  place-items: center;
+}
+.rfTileImg img {
+  height: var(--px);
+  width: var(--px);
+  object-fit: contain;
+  filter: drop-shadow(1px 2px 1px #0004);
+}
+.rfTile b {
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.3;
+  padding: 2px 1px;
+  overflow-wrap: anywhere;
+  min-height: 1.4em;
+  color: #121212;
+}
+.rfTile span:last-child {
+  font-size: 10px;
+}
+.rfTile em,
+.rfTile i {
+  color: #999;
+  font-weight: 500;
+}
+.rfTile sup {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+  background: #a64210;
+  color: white;
+  border-radius: 10px;
+  padding: 1px 5px;
+}
+.rfUtility {
+  display: grid;
+  gap: 8px;
+}
+.rfUtility h3 {
+  font-size: 16px;
+}
+.rfStudio .rfThread {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #e8e4df;
+  background: white;
+  border-radius: 10px;
+  padding: 9px;
+}
+.rfThread i {
+  width: 20px;
+  height: 20px;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+}
+.rfThread small {
+  margin-left: auto;
+}
+.rfStudio .rfThread[aria-pressed="true"] {
+  border-color: #111;
+}
+.rfUtility select,
+.rfDialog select {
+  padding: 9px;
+  border: 1px solid #d7d1ca;
+  border-radius: 9px;
+  background: #fffdfa;
+}
+.rfStudio .rfMobileTop,
+.rfStudio .rfMobileTools {
+  display: none;
+}
+.rfOverlay {
+  position: fixed;
+  inset: 30px 0 0;
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(5px);
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.rfDialog {
+  background: #fffdfb;
+  border: 1px solid #fff;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 85px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 20px 65px #0002;
+  min-width: 0;
+}
+.rfDialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 28px;
+  min-height: 74px;
+  border-bottom: 1px solid #e9e6e2;
+}
+.rfDialog h2 {
+  font:
+    700 21px/1.4 Georgia,
+    "Yu Mincho",
+    serif;
+  color: #161616;
+}
+.rfStudio .rfX {
+  background: white;
+  border-radius: 18px;
+  width: 35px;
+  height: 44px;
+  box-shadow: 0 3px 11px #0001;
+  font-size: 20px;
+  color: #888;
+}
+.rfDialogBody {
+  padding: 26px 28px;
+  overflow-y: auto;
+}
+.rfDialogBody h3 {
+  font:
+    800 15px/1.5 Arial,
+    "Meiryo",
+    sans-serif;
+  margin: 0 0 17px;
+}
+.rfDialogBody p {
+  margin: 6px 0 12px;
+}
+.rfDialogFoot {
+  border-top: 1px solid #ece8e3;
+  padding: 17px 28px;
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.rfDialogFoot > button {
+  flex: 1;
+}
+.rfDialogFoot small {
+  margin-left: auto;
+  color: #999;
+}
+.rfStudio .rfAnswer {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  border: 2px solid #e5dcd0;
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-top: 10px;
+  box-shadow: 0 4px 13px #3025130b;
+  font-size: 13px;
+  font-weight: 700;
+}
+.rfAnswer span:first-child {
+  font-size: 14px;
+}
+.rfAnswer img {
+  width: 35px;
+  height: 35px;
+  object-fit: contain;
+}
+.rfAnswer small {
+  display: block;
+  color: #888;
+  font-weight: 500;
+}
+.rfStudio .rfAnswer:hover,
+.rfStudio .rfAnswer[aria-pressed="true"] {
+  border-color: #ae9684;
+  background: #faf6f1;
+}
+.rfDate {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.rfDate select {
+  width: 100%;
+  height: 46px;
+  font-weight: 700;
+}
+.rfBirthResult {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 10px;
+}
+.rfBirthResult img {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+}
+.rfGuide {
+  max-width: 100%;
+  height: auto;
+}
+.rfTiny {
+  font-size: 11px;
+  color: #797570;
+}
+.rfStats strong small {
+  font-size: 16px;
+  margin-right: 3px;
+}
+.rfMobileBill {
+  display: none;
+}
+.rfStudio .rfBillRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+}
+.rfStudio .rfBillRows li {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr) auto auto auto auto;
+  gap: 9px;
+  align-items: center;
+  margin: 4px 0;
+  padding: 5px 8px;
+  background: #f7f7f7;
+  border-radius: 8px;
+  font-size: 11px;
+}
+.rfBillRows img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.rfBillRows small {
+  color: #777;
+  font-size: 10px;
+}
+.rfBom .rfBillRows {
+  max-height: 115px;
+}
+.rfBillShade {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #17171744;
+  backdrop-filter: blur(2px);
+}
+.rfStudio .rfBillCard {
+  position: absolute;
+  z-index: 9;
+  top: 86px;
+  left: 12px;
+  right: 12px;
+  width: auto;
+  max-height: 50%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: white;
+}
+.rfBillCard header {
+  border: 0;
+  padding: 0 0 6px;
+  min-height: 24px;
+  gap: 8px;
+  justify-content: flex-start;
+  font-size: 12px;
+}
+.rfBillCard header small {
+  color: #777;
+  background: #f6f6f6;
+  border-radius: 10px;
+  padding: 2px 6px;
+}
+.rfBillCard header .rfX {
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  font-size: 16px;
+}
+.rfStudio:has(.rfBillCard) .rfMobileTop,
+.rfStudio:has(.rfBillCard) .rfMobileBill {
+  z-index: 7;
+}
+.rfStudio:has(.rfBillCard) .rfMobileTop {
+  pointer-events: none;
+}
+body:has(.rfPhotoMode) .mvDock {
+  visibility: hidden;
+}
+.rfStudio.rfPhotoMode > :not(.rfShowcase) {
+  visibility: hidden;
+}
+.rfStudio .rfShowcase {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+.rfPhotoBrand {
+  position: absolute;
+  left: 32px;
+  top: 44px;
+  z-index: 2;
+}
+.rfPhotoBrand b {
+  font:
+    700 30px/1.2 Georgia,
+    serif;
+  letter-spacing: 0.12em;
+}
+.rfPhotoBrand small {
+  display: block;
+  color: #777;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  margin-top: 8px;
+}
+.rfPhotoBrand::after {
+  content: "";
+  display: block;
+  background: #222;
+  width: 50px;
+  height: 5px;
+  border-radius: 4px;
+  margin-top: 12px;
+}
+.rfStudio .rfPhotoClose {
+  z-index: 3;
+  position: absolute;
+  right: 24px;
+  top: 40px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffffbb;
+  box-shadow: 0 5px 22px #0001;
+  font-size: 20px;
+}
+.rfPhotoStage {
+  position: absolute;
+  left: var(--rfCenter);
+  top: 46%;
+  width: min(32vw, 52vh);
+  filter: drop-shadow(0 min(16vw, 22vh) min(2vw, 30px) #0006);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  cursor: grab;
+}
+.rfPhotoStage:active {
+  cursor: grabbing;
+}
+.rfPhotoStage .rfRaised {
+  width: var(--photo-width);
+  transform: translate(-50%, -50%) rotateX(var(--tilt, 12deg))
+    rotate(var(--turn));
+}
+.rfPhotoStage .rfRaised .rfOnTray {
+  pointer-events: none;
+}
+.rfPhotoWatermark {
+  position: absolute;
+  bottom: 4%;
+  left: var(--rfCenter);
+  transform: translateX(-50%);
+  font:
+    700 clamp(24px, 3.7vw, 58px) / 1 Georgia,
+    serif;
+  letter-spacing: 0.12em;
+  color: #0002;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.rfPhotoNotes {
+  position: absolute;
+  right: 6%;
+  top: 17%;
+  width: 22%;
+  max-height: 59%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.rfPhotoNotes p {
+  margin: 0 0 25px;
+  color: #585752;
+  font:
+    700 clamp(15px, 1.3vw, 22px) / 1.9 Georgia,
+    "Yu Mincho",
+    serif;
+  letter-spacing: 0.1em;
+}
+.rfPhotoNotes small,
+.rfPhotoCredit small {
+  color: #777;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+}
+.rfPhotoNotes > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
+  margin-top: 10px;
+}
+.rfPhotoNotes figure {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.rfPhotoNotes img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  filter: drop-shadow(1px 2px 2px #0005);
+}
+.rfPhotoNotes figcaption {
+  font-size: 11px;
+  border-bottom: 1px solid #bbb;
+  min-width: 0;
+}
+.rfPhotoNotes figcaption small,
+.rfPhotoCredit b {
+  display: block;
+}
+.rfPhotoCredit {
+  position: absolute;
+  bottom: 11%;
+  right: 6%;
+  text-align: right;
+}
+.rfPhotoCredit b {
+  font:
+    700 25px/1.6 Georgia,
+    "Yu Mincho",
+    serif;
+}
+.rfEdit {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rfDialogBody > .rfTools {
+  margin-top: 0;
+  display: block;
+  position: static;
+  width: auto;
+  transform: none;
+  margin-bottom: 12px;
+}
+.rfDialogBody > .rfTools h3 {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .rfStudio {
+    --rfPanelH: min(355px, 53.3dvh);
+    background: radial-gradient(
+      circle at 50% 0%,
+      #fdfcfb 0%,
+      #f0f0f0 60%,
+      #e5e5e5 100%
+    );
+    --rfBottom: 58px;
+    inset: 30px 0 0;
+  }
+  .rfLeftColumn,
+  .rfSummary {
+    display: none;
+  }
+  .rfMobileBill {
+    display: block;
+    position: absolute;
+    left: 16px;
+    top: 49px;
+  }
+  .rfMobileBill .rfBillToggle {
+    min-height: 30px;
+    background: #fdfcfb;
+    border: 1px solid #0001;
+    border-radius: 20px;
+    font-weight: 750;
+    font-size: 11px;
+    padding: 5px 12px;
+  }
+  .rfMobileTools > div {
+    gap: 10px;
+  }
+  .rfStudio .rfMobileExtra {
+    position: absolute;
+    right: 0;
+    bottom: 50px;
+    display: flex;
+    gap: 10px;
+  }
+  .rfPhotoStage {
+    left: 50%;
+    top: 60%;
+    width: min(74vw, 43dvh);
+    filter: drop-shadow(0 min(33vw, 19vh) 18px #0005);
+  }
+
+  .rfPhotoNotes,
+  .rfPhotoCredit {
+    display: none;
+  }
+  .rfPhotoWatermark {
+    left: 50%;
+    bottom: 0;
+    font-size: clamp(26px, 8vw, 42px);
+  }
+  .rfStudio .rfPhotoClose {
+    top: 12px;
+  }
+  .rfStudio .rfMobileTop {
+    display: flex;
+    position: absolute;
+    top: 8px;
+    left: 16px;
+    right: 16px;
+  }
+  .rfMiniStats {
+    border: 1px solid #e6e2dd;
+    border-radius: 12px;
+    background: #fffdf9c9;
+    padding: 4px 10px;
+    min-height: 33px;
+    gap: 10px;
+    box-shadow: 0 2px 5px #00000006;
+  }
+  .rfMiniStats span {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .rfMiniStats small {
+    display: block;
+    color: #888;
+    font-size: 8px;
+  }
+  .rfMobileTop .rfDark {
+    font-size: 10px;
+    min-height: 32px;
+    padding: 5px 11px;
+  }
+  .rfStudio .rfHot {
+    background: #ab3e0d;
+  }
+  .rfStudio .rfMobileTools {
+    display: flex;
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: calc(var(--rfPanelH) + 13px);
+    align-items: center;
+  }
+  .rfMobileTools .rfInspire {
+    display: flex;
+    width: auto;
+    min-height: 32px;
+    padding: 0;
+    gap: 4px;
+    background: none;
+  }
+  .rfMobileTools .rfInspire + .rfInspire {
+    margin: 0;
+  }
+  .rfMobileTools .rfInspire b {
+    font-size: 9px;
+    color: #777;
+  }
+  .rfMobileTools .rfInspire i,
+  .rfStudio .rfRound {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    background: #fffdf9;
+    border-radius: 50%;
+    place-items: center;
+    padding: 0;
+  }
+  .rfTray {
+    top: calc((100% - var(--rfPanelH)) / 2 - 10px);
+    left: 50%;
+    width: clamp(220px, 71vw, 270px);
+  }
+  .rfWord {
+    font-size: clamp(20px, 6vw, 30px);
+  }
+  .rfHint {
+    top: calc(50% + 17px);
+  }
+  .rfHint .rfDeskHint {
+    display: none;
+  }
+  .rfHint .rfMobHint {
+    display: block;
+  }
+  .rfHint i {
+    font-size: 0;
+  }
+  .rfHint i:after {
+    content: "↓";
+    font-size: 23px;
+  }
+  .rfLibrary {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    height: var(--rfPanelH);
+    border-radius: 32px 32px 0 0;
+    border: 0;
+    background: white;
+  }
+  .rfTabs {
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 6px 20px 4px;
+  }
+  .rfStudio .rfTabs button {
+    padding: 6px 13px;
+  }
+  .rfSide {
+    width: 75px;
+    padding-bottom: 65px;
+  }
+  .rfGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rfProductScroll {
+    padding: 12px 12px 65px;
+  }
+  .rfStudio .rfTile {
+    height: 111px;
+    border-radius: 16px;
+  }
+  .rfOverlay {
+    inset: 30px 0 var(--rfBottom);
+    padding: 12px 16px;
+    align-items: end;
+  }
+  .rfDialog {
+    border-radius: 32px 32px 0 0;
+    max-height: calc(100dvh - 115px);
+  }
+  .rfDialog header {
+    min-height: 72px;
+    padding: 16px 20px;
+  }
+  .rfDialogBody {
+    padding: 20px;
+  }
+  .rfDialogFoot {
+    padding: 10px 20px;
+  }
+  .rfDialogFoot:empty {
+    min-height: 40px;
+  }
+  .rfStudio .rfAnswer {
+    padding: 12px 16px;
+    min-height: 49px;
+    margin-top: 12px;
+  }
+  .rfDialogBody .rfTool {
+    min-height: 38px;
+  }
+  .rfTile b {
+    font-size: 11px;
+  }
+  .rfStudio .rfTileImg {
+    height: 48px;
+    width: 48px;
+    margin-bottom: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rfStudio * {
+    transition: none !important;
+  }
+}
+
+.rfSumHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.rfSumHead small {
+  font-size: 10px;
+  color: #888;
+  letter-spacing: 0.14em;
+  font-weight: 800;
+}
+.rfStudio .rfSettingsIcon {
+  width: 25px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 9px;
+  color: #777;
+}
+.rfSettingsIcon .rfIc {
+  width: 15px;
+  height: 15px;
+}
+.rfSettingsIcon:hover {
+  background: #eee9e4;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .rfMobileTop {
+    margin-top: 54px;
+  }
+  .rfMobileBill {
+    top: 104px;
+  }
+  .rfStudio .rfBillCard {
+    top: 141px;
+  }
+  .rfTray {
+    top: calc((100% - var(--rfPanelH)) / 2 - 68px);
+    width: 350px;
+  }
+}
+@media (max-width: 359px) {
+  .rfStudio .rfMobileTop {
+    left: 8px;
+    right: 8px;
+    gap: 4px;
+  }
+  .rfMobileTop > div {
+    gap: 4px;
+  }
+  .rfStudio .rfRound,
+  .rfMobileTools .rfInspire i {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (max-height: 540px) and (max-width: 1023px) {
+  .rfStudio {
+    --rfPanelH: 38dvh;
+  }
+  .rfTray {
+    width: min(170px, 32dvh);
+    top: 28%;
+  }
+  .rfMobileTools {
+    bottom: calc(var(--rfPanelH) + 4px);
+  }
+  .rfMobileTools .rfInspire i,
+  .rfStudio .rfRound {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.rfDialog header .rfX {
+  height: 34px;
+  width: 34px;
+  border-radius: 50%;
+}
+
+.rfSizes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 20px 8px;
+  background: #fff6;
+  flex: none;
+}
+.rfStudio .rfSizes button {
+  font-size: 11px;
+  border-radius: 18px;
+  padding: 5px 10px;
+  line-height: 15px;
+  background: #fdfcfb;
+  border: 1px solid #eee;
+  color: #777;
+  white-space: nowrap;
+}
+.rfStudio .rfSizes [aria-pressed="true"] {
+  background: #111;
+  color: white;
+}
+.rfNoMatches {
+  height: 100%;
+  min-height: 85px;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  color: #888;
+  font-size: 12px;
+}
+.rfNoMatches::before {
+  content: "!";
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
+  border: 2px solid;
+  border-radius: 50%;
+  justify-self: center;
+  margin-bottom: 8px;
+}
+@media (max-width: 767px) {
+  body:has(.rfStudio) .mvDock.withTicker {
+    height: 55px;
+    padding: 4px 10px 0;
+    justify-content: space-between;
+    gap: 5px;
+    background: rgba(232, 229, 220, 0.87);
+  }
+  body:has(.rfStudio) .mvDock a {
+    height: 47px;
+    max-width: 53px;
+    border-radius: 16px;
+    background: #fff9;
+  }
+  body:has(.rfStudio) .mvDock a[aria-current="page"] {
+    background: #fdfcfb;
+  }
+}

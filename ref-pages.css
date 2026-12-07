@@ -1,0 +1,125 @@
+/* Account, order lookup and content pages share the public storefront's monochrome style. */
+.rp-account-wrap,.rp-blog,.rp-post,.rp-direct{color:#111;background:white}
+.rp-account-wrap{min-height:calc(100dvh - 70px);padding:110px 24px 80px;display:flex;align-items:flex-start;justify-content:center}
+.rp-account-card{width:min(100%,640px);min-height:420px;background:#fdfcfb;border:1px solid #efeeec;border-radius:30px;box-shadow:0 26px 80px rgba(0,0,0,.095);display:grid;align-items:center;justify-content:center;padding:54px 64px}
+.rp-account-intro{display:flex;flex-direction:column;align-items:center;text-align:center}
+.rp-account-intro h1{line-height:1.45;font-family:inherit;font-size:23px;font-weight:700;color:#111;letter-spacing:0;margin:14px 0 2px}
+.rp-account-intro p{color:#929292;font-size:13px;margin:0 0 24px}
+.rp-avatar{display:block;position:relative;width:88px;height:88px;border-radius:50%;background:#f1f1ef;color:#111}
+.rp-avatar span,.rp-avatar i{position:absolute;border:3px solid currentColor}
+.rp-avatar span{width:19px;height:19px;top:25px;left:calc(50% - 9.5px);border-radius:50%}
+.rp-avatar i{width:35px;height:14px;left:calc(50% - 17.5px);top:48px;border-bottom:0;border-radius:10px 10px 0 0}
+.rp-dark,.rp-cancel,.rp-google,.rp-login-link,.rp-guest,.rp-auth-tabs a,.rp-guide .rp-cta{display:inline-flex;align-items:center;justify-content:center;font-family:inherit;font-weight:700;line-height:1.4;border:0;cursor:pointer;text-decoration:none}
+.rp-dark{color:white;background:#111;border-radius:999px;padding:11px 25px;font-size:14px}
+.rp-login-link,.rp-guest{min-height:46px;min-width:180px;box-shadow:0 6px 22px #00000012}
+.rp-guest{background:#fdfcfb;margin-top:12px;border-radius:999px;color:#111;text-decoration:underline;text-underline-offset:3px;padding:0 21px;font-size:12px}
+.rp-dark:hover,.rp-read:hover{background:#343434;color:#fff}
+.rp-auth-card{display:flex;justify-content:center;align-items:center}
+.rp-auth-layer{width:min(100%,420px)}
+.rp-auth-form{display:grid;gap:16px;margin:0;text-align:left;width:100%}
+.rp-auth-tabs{display:flex;justify-content:center;gap:12px;margin:0 0 8px}
+.rp-auth-tabs a,.rp-cancel{border-radius:999px;padding:10px 28px;background:#f0f0f0;color:#777;font-size:14px}
+.rp-auth-tabs .active{background:#111;color:white;box-shadow:0 4px 9px #0002}
+.rp-field{display:grid;gap:4px;font-size:14px;color:#374151;font-weight:600}
+.rp-auth-form input,.rp-lookup input{border:1px solid #ddd;background:#fafafa;border-radius:12px;line-height:1.5;font-family:inherit;font-size:14px;font-weight:400;width:100%;padding:11px 15px;color:#111}
+.rp-auth-form input::placeholder,.rp-lookup input::placeholder{color:#9ca3af}
+.rp-auth-form input:focus,.rp-lookup input:focus{outline:1px solid #555;outline-offset:0}
+.rp-auth-form .rp-submit,.rp-lookup .rp-submit{width:100%;min-height:46px}
+.rp-google{border:1px solid #e5e5e5;background:white;color:#222;border-radius:999px;font-size:14px;gap:8px;min-height:46px}
+.rp-google b{display:grid;place-items:center;background:#4385f5;color:#fff;width:20px;height:20px;border-radius:50%;font:bold 15px Arial}
+.rp-cancel{width:100%;color:#222}
+.rp-forgot-link{display:none;font-size:12px;color:#404040;width:fit-content;text-decoration:underline}
+.rp-mobile-ghost,.rp-mobile-close{display:none}
+.rp-reset-title{font-family:inherit;font-size:18px;font-weight:700;margin:0}
+.rp-reset-copy,.rp-result{font-size:12px;line-height:1.6;color:#666;margin:0}
+.rp-direct{min-height:100dvh}
+dialog.rp-sheet{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;box-sizing:border-box;margin:0;padding:20px;background:transparent;border:0;color:#111;font-family:inherit;border-radius:0;overflow:hidden}
+dialog.rp-sheet[open]{display:flex;align-items:center;justify-content:center}
+dialog.rp-sheet::backdrop{background:rgba(0,0,0,.50)}
+.rp-sheet-box{width:min(680px,100%);max-height:85dvh;display:flex;flex-direction:column;border-radius:20px;background:white;overflow:hidden;box-shadow:0 18px 50px #0002}
+.rp-sheet-box header{position:static;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;padding:16px 28px;border:0;border-bottom:1px solid #efefef;background:white}
+.rp-sheet-box header h2{font-size:19px;font-family:inherit;font-weight:700;line-height:1.4}
+.rp-x{border:0;font-family:Arial,sans-serif;font-size:24px;line-height:1;color:#777;background:transparent;padding:6px;cursor:pointer}
+.rp-policy-text{padding:18px 28px;overflow-y:auto;line-height:1.75;font-size:14px;color:#444}
+.rp-policy-text p{margin:0 0 12px}.rp-policy-text h3{line-height:1.5;font-family:inherit;font-weight:700;font-size:15px;margin:16px 0 4px}
+.rp-policy-text a,.rp-inline,.rp-prose li a,.rp-guide section>a:not(.rp-dark){text-decoration:underline;text-underline-offset:3px}
+.rp-line{max-width:140px;height:auto}.rp-sheet-foot{padding:12px 28px 18px;text-align:right;border-top:1px solid #eee}
+.rp-track .rp-sheet-box{max-width:420px;padding:20px;background:#fdfcfb}
+.rp-track .rp-sheet-box header{padding:0 0 15px;border:0;background:transparent}
+.rp-lookup{display:grid;gap:12px}.rp-result:not([hidden]){border-left:2px solid #999;padding:5px 9px;display:block;color:#555}
+.rp-blog{padding:64px 20px 40px}
+.rp-filters{display:flex;gap:8px;overflow:auto;scrollbar-width:none;margin:0 0 16px;padding:0 0 4px}
+.rp-filters::-webkit-scrollbar{display:none}.rp-filter,.rp-read{border-radius:999px;font-weight:700;line-height:1.5;white-space:nowrap}
+.rp-filter{flex:none;background:white;border:1px solid #ededed;box-shadow:0 1px 3px #0000000a;color:#909090;font-size:12px;padding:6px 16px}
+.rp-filter.active,.rp-read{background:#111;color:white}.rp-posts{display:grid;gap:12px}
+.rp-post-card{display:block;padding:20px;border:1px solid #efefef;border-radius:16px;box-shadow:0 1px 3px #0000000f;color:#111;background:#fff}
+.rp-post-card time{font-size:11px;color:#898989}
+.rp-post-card h2{font:700 17px/1.45 "Yu Mincho","Hiragino Mincho ProN",Georgia,serif;color:#111;margin:6px 0 0}
+.rp-post-card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#929292;font-size:12px;line-height:1.65;margin:8px 0 0}
+.rp-read{display:inline-block;font-size:11px;margin-top:12px;padding:6px 16px}
+.rp-post{padding:64px 24px 40px}
+.rp-post-back{font-size:14px;margin-bottom:16px}.rp-post-back a{font-weight:700}
+.rp-cover{aspect-ratio:4/3;overflow:hidden;border-radius:16px;margin-bottom:16px}.rp-cover img{display:block;object-fit:cover;width:100%;height:100%}
+.rp-post h1{font:700 22px/1.45 "Yu Mincho",Georgia,serif;color:#111}
+.rp-prose{font-size:14px;line-height:1.75;margin-top:16px}
+.rp-prose h2,.rp-article-cta h3{font-family:inherit;font-size:17px;font-weight:700;margin:20px 0 8px}
+.rp-prose p{margin:10px 0}.rp-article-cta{background:#faf9f7;border:1px solid #e8e7e4;padding:18px;border-radius:16px;margin:20px 0}
+.rp-prose table{width:100%;border-collapse:collapse}.rp-prose td,.rp-prose th{text-align:left;border:1px solid #e5e5e5;padding:9px}
+.rp-steps{padding-left:24px}.rp-steps li{padding:5px 0}.rp-steps p{margin:4px 0}
+.rp-guide{background:#fbfaf7;color:#111;padding:50px 0 28px;font:16px/1.65 system-ui,sans-serif}
+.rp-guide-inner{max-width:880px;margin:auto;padding:0 20px}
+.rp-breadcrumb{font-size:13px;color:#686866}.rp-guide-hero{display:grid;grid-template-columns:1.15fr 1fr;gap:32px;align-items:center;padding:28px 0 40px}
+.rp-guide-hero img{width:100%;height:auto;border-radius:17px;display:block}
+.rp-guide h1,.rp-guide h2,.rp-guide h3{font-family:inherit;font-weight:650;color:#111}
+.rp-guide h1{font-size:38px;line-height:1.25}.rp-guide h2{font-size:25px;line-height:1.4;margin-bottom:12px}.rp-guide h3{font-size:17px}
+.rp-guide p{margin:10px 0 16px}.rp-guide section{padding:28px 0;border-top:1px solid #dddcd7}
+.rp-guide .rp-cta{border-radius:9px;margin:6px 0}.rp-guide-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:14px 0}
+.rp-guide-grid>div{padding:18px;background:white;border:1px solid #e1dfd9;border-radius:13px}
+.rp-guide details{padding:13px 0;border-bottom:1px solid #deddd7;font-size:15px}.rp-guide summary{font-weight:650;cursor:pointer}
+.rp-guide-last{background:#f1efe9;border-radius:14px;text-align:center;padding:25px}
+.rp-inline{background:transparent;border:0;color:inherit;font-size:14px;cursor:pointer}
+@media(max-width:1023px){
+.rp-account-wrap{padding:0;min-height:100dvh;align-items:stretch}.rp-account-card{width:100%;min-height:100dvh;box-shadow:none;background:white;border:0;border-radius:0;padding:20px 24px}
+.rp-avatar{background:transparent;width:64px;height:64px;color:#999}
+.rp-avatar span{top:5px;width:25px;height:25px;left:calc(50% - 12.5px);border-width:4px}
+.rp-avatar i{top:37px;width:46px;height:18px;left:calc(50% - 23px);border-width:4px}
+.rp-account-intro h1{font-size:14px;color:#999;margin:12px 0 5px}.rp-account-intro p{font-size:12px;margin-bottom:14px}
+.rp-login-link,.rp-guest{min-width:0;min-height:0}.rp-login-link{padding:9px 24px}.rp-guest{padding:2px 5px;background:white;min-height:30px}
+.rp-auth-card{padding:0}.rp-mobile-ghost{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;pointer-events:none;filter:blur(3px)}
+.rp-auth-layer{position:fixed;inset:0;z-index:4000;width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;background:#0008}
+.rp-auth-form{display:flex;flex-direction:column;gap:14px;padding:52px 24px max(24px,env(safe-area-inset-bottom));background:white;border-radius:24px 24px 0 0;overflow:auto;max-height:90dvh;box-sizing:border-box}
+.rp-auth-tabs{margin-bottom:8px}.rp-field{font-size:13px;gap:4px}.rp-auth-form .rp-field input{background:white;border-color:#dce0e5;border-radius:8px;padding:10px 12px}
+.rp-auth-form .rp-submit,.rp-google{min-height:49px;border-radius:8px}
+.rp-auth-form[data-rp-form=login] .rp-submit,.rp-auth-form[data-rp-form=register] .rp-submit{align-self:center;width:auto;min-width:175px}
+.rp-forgot-link{display:block;margin-top:-10px}.rp-mobile-close{display:block;position:absolute;right:16px;top:8px;font-size:24px;color:#fff;line-height:1.2}
+.rp-desktop{display:none}.rp-blog{padding:16px 20px 84px}.rp-post{padding:16px 24px 80px}
+.rp-track .rp-sheet-box{border-radius:28px 28px 0 0}.rp-account-wrap .rp-cancel:not(.rp-desktop){font-size:12px;background:white;padding:4px}
+}
+@media(max-width:639px){
+dialog.rp-sheet[open]{padding:0;align-items:flex-end}.rp-sheet-box{width:100%;max-height:92dvh;border-radius:24px 24px 0 0}
+.rp-sheet-box header{padding:15px 20px}.rp-policy-text{padding:14px 20px}.rp-sheet-foot{padding:10px 20px max(14px,env(safe-area-inset-bottom))}
+.rp-track .rp-sheet-box{width:100%;max-width:none}
+.rp-guide{padding-top:18px;padding-bottom:84px}.rp-guide-hero,.rp-guide-grid{grid-template-columns:1fr}
+.rp-guide h1{font-size:29px}.rp-guide-hero img{max-width:340px;margin:auto}
+}
+
+
+.rp-article-faq h3{font:700 15px/1.6 system-ui,sans-serif;margin:14px 0 4px}.rp-prose section{margin-block:18px}.rp-palette-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.rp-palette-grid>div{padding:14px;border:1px solid #ddd;border-radius:10px}.rp-palette-grid span{display:flex;margin-bottom:8px}.rp-palette-grid i{display:block;width:26px;height:26px;border-radius:100%;margin-right:4px}
+
+.rp-guide{line-height:1.7;padding-top:66px}
+.rp-guide .rp-cta{border-radius:999px;padding:14px 30px;line-height:1.7;margin:10px 0 0;font-weight:800}
+.rp-guide-hero{min-height:475px}.rp-guide h1{margin-bottom:16px}
+.rp-guide h2{font-size:27px;line-height:1.25;margin:0 0 14px}
+.rp-guide section{padding:36px 0}
+.rp-guide-grid>div{padding:18px 20px;border-radius:16px}
+.rp-guide-grid h3 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.rp-stone-cards{display:grid;grid-template-columns:repeat(2,1fr);list-style:none;margin:16px 0;padding:0;gap:12px}
+.rp-stone-cards li,.rp-guide details{background:#fff;border:1px solid #2c312e1f;border-radius:14px}
+.rp-stone-cards li{padding:12px 14px;font-size:14.5px}
+.rp-delivery-facts{padding-left:1.35em}.rp-delivery-facts li{margin-bottom:8px}
+.rp-guide-note{color:#666;font-size:14px}
+.rp-guide details{padding:0 18px;margin:0 0 10px}
+.rp-guide summary{padding:15px 0}
+.rp-guide-last{background:#111;color:#fff;padding:38px 24px;margin:24px 0 8px;border-radius:24px}
+.rp-guide-last h2{color:inherit}.rp-guide-last .rp-cta{color:#111;background:white}
+@media(max-width:639px){.rp-guide{padding-top:18px}.rp-guide-hero{min-height:0}.rp-stone-cards{grid-template-columns:1fr}}
