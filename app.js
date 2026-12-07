@@ -206,6 +206,10 @@ function render() {
   if (key==="quiz" && document.body.dataset.page!=="quiz") RefStudio.resetQuiz();
   if (woo) {
     const native = {shop:woo.shop,cart:woo.cart,checkout:woo.checkout,account:woo.account,login:woo.account,register:woo.account,forgot:woo.account,blog:woo.blog,tracking:woo.tracking};
+    if (key === "policy" || key === "contact") {
+      const slug = key === "contact" ? key : location.hash.split("/")[1];
+      if (Object.hasOwn(woo.policies || {}, slug)) { location.replace(woo.policies[slug]); return; }
+    }
     if (native[key]) {location.replace(native[key]);return;}
     if (["popular","birthday","product","post"].includes(key)) {location.replace("index.html"+location.hash);return;}
   }

@@ -1098,8 +1098,13 @@
     if(!action?.startsWith('rp-'))return false;
     switch(action){
       case 'rp-close':closeSheet();return true;
-      case 'rp-policy':openSheet(el.dataset.policy||'contact');return true;
-      case 'rp-tracking':openSheet('tracking');return true;
+      case 'rp-policy': {
+        const slug=policyKey(el.dataset.policy||'contact');
+        if (woo?.policies?.[slug]) location.assign(woo.policies[slug]);
+        else openSheet(slug);
+        return true;
+      }
+      case 'rp-tracking':if (woo?.tracking) location.assign(woo.tracking); else openSheet('tracking');return true;
       case 'rp-cat':{category=el.dataset.cat;
         const scroller=el.parentElement,offset=scroller.scrollLeft;
         render();const nav=document.querySelector('.rp-filters');
