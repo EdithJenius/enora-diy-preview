@@ -1344,3 +1344,5 @@ body:has(.rfPhotoMode) .mvDock {
 
 .rfTray::before{content:"";position:absolute;inset:-12%;background:url("images/mat.webp") center/cover no-repeat;mask-image:radial-gradient(ellipse closest-side,#000 56%,transparent);pointer-events:none;}
 .rfTray .rfWord{visibility:hidden;}
+
+.rfOnTray.rfCalibrated img {object-fit:fill;transform-origin:var(--ax) var(--ay);transform:translate(calc(50% - var(--ax)),calc(50% - var(--ay))) rotate(var(--angle))}

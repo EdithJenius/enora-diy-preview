@@ -763,3 +763,23 @@ body:has(.mvPopular) {
 .mvActivity{text-align:center;font-size:12px;color:#645f58;margin:14px 0;}
 
 .mvReviews{padding:32px clamp(16px,4vw,48px)}.mvReviews h2{text-align:center}.mvReviews>div{display:flex;overflow-x:auto;gap:14px;scroll-snap-type:x proximity}.mvReviews blockquote{margin:8px 0;padding:18px;background:#f7f5f2;border-radius:12px;flex:0 0 min(320px,82vw);scroll-snap-align:start}.mvReviews cite{font-size:12px;color:#726b64;}
+
+.mvMatch > div {grid-template-columns:repeat(4,minmax(0,1fr))}
+.mvMatch a {background:linear-gradient(var(--tint,#31232888),var(--tint,#31232888)),var(--bg) center/cover}
+.mvMatch-zodiac {--tint:#202d55bc}
+.mvMatch-elements {--tint:#244c3cb8}
+.mvMatch-quiz {--tint:#654e728e}
+.mvReasons > p,.mvCatalogEmpty {text-align:center;color:#685e59}
+.mvProductCover {display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.mvSocials {display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+.mvLine {display:none}
+.rfSignDate {display:flex;gap:16px;align-items:center;margin:16px 0}
+.rfSignDate label {display:flex;align-items:center;gap:6px}
+.rfSignDate select {font:inherit;padding:6px 12px}
+@media(max-width:900px){.mvMatch > div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){
+ .mvLine{display:inline-flex;position:fixed;z-index:22;left:12px;bottom:calc(70px + env(safe-area-inset-bottom));align-items:center;justify-content:center;min-height:40px;padding:0 13px;background:#087c42;color:white;border-radius:22px;font:bold 13px Arial,sans-serif;box-shadow:0 2px 8px #0002}
+ .mvDock a{min-width:0;font-size:clamp(8px,2.2vw,10px)}
+}
+
+.mvReasons h2{margin-bottom:6px}.mvReasons > p{margin:0 0 24px}

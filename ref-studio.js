@@ -16,7 +16,7 @@
   const subgroups = [
     meanings,
     colors,
-    ["スペーサー", "チャーム", "ビーズキャップ", "回転パーツ"],
+    woo?.groups || ["スペーサー", "チャーム", "ビーズキャップ", "回転パーツ"],
     [], ["すべて"], ["ゴム紐"],
   ];
   const refFile = (n) =>
@@ -175,15 +175,15 @@
     const sizes = sizeFilter
       ? `<div class="rfSizes">${[6, 8, 10].map((mm) => btn("diameter", mm + "mm", "", `${at(mm)} aria-pressed="${mm === sizeFilter}"`)).join("")}${btn("settings", "手首サイズ")}</div>`
       : "";
-    return `<aside class="rfLibrary"><div class="rfTabs">${tabs}</div>${sizes}<div class="rfCatalogBody"><div class="rfSide">${subgroups[tab].map((v, i) => btn("sub", v, "", `${at(i)} aria-pressed="${sub === i}"`)).join("")}</div><div class="rfProductScroll">${materials()}</div></div></aside>`;
+    return `<aside class="rfLibrary"><div class="rfTabs">${tabs}</div>${sizes}<div class="rfCatalogBody"><div class="rfSide">${subgroups[tab].map((v, i) => btn("sub", e(v), "", `${at(i)} aria-pressed="${sub === i}"`)).join("")}</div><div class="rfProductScroll">${materials()}</div></div></aside>`;
   }
   function ringImages(preview = false) {
     const list = design.beads;
     if (!list.length) return "";
-    const diameters = list.map((b) => 2.836 * b.mm);
-    const lengths = list.map(b=>2.836*(b.threadLength ?? b.mm));
+    const diameters = list.map(b => 2.836 * (b.shape?.width || b.mm));
+    const lengths = list.map(b=>2.836*Math.max(0.1,(b.threadLength ?? b.mm)+(b.shape?.gap || 0)));
     const sum = lengths.reduce((a, b) => a + b, 0);
-    const largest = Math.max(...diameters);
+    const largest = Math.max(...diameters,...list.map(b=>2.836*(b.shape?.height || b.mm)));
     const radius = Math.max(largest, sum / (2 * Math.PI));
     const side = radius * 2 + largest * 1.12;
     const scattered = loose && !preview;
@@ -251,12 +251,12 @@
         const width = original
           ? source[i][4] * 100
           : (100 * diameters[i]) / board;
-        const ratio = shape ? shape[4] / shape[5] : 1;
+        const ratio = b.shape ? b.shape.width/b.shape.height : shape ? shape[4] / shape[5] : 1;
         return btn(
           "pick",
           `<img draggable="false" src="${e(partImage(b))}" alt="">`,
-          "rfOnTray",
-          `${at(i)} style="left:${x}%;top:${y}%;width:${width}%;aspect-ratio:${ratio};--angle:${angle + Math.PI / 2}rad" aria-label="${e(partName(b))} ${i + 1}粒目" ${preview ? 'tabindex="-1"' : ""}`,
+          b.shape ? "rfOnTray rfCalibrated" : "rfOnTray",
+          `${at(i)} style="left:${x}%;top:${y}%;width:${width}%;aspect-ratio:${ratio};--angle:${angle + Math.PI / 2 + (b.shape?.angle || 0)*Math.PI/180}rad;--ax:${b.shape?.anchor_x ?? 50}%;--ay:${b.shape?.anchor_y ?? 50}%" aria-label="${e(partName(b))} ${i + 1}粒目" ${preview ? 'tabindex="-1"' : ""}`,
         );
       })
       .join("");
@@ -305,8 +305,17 @@
     return `<div class="rfOverlay"><section role="dialog" aria-modal="true" aria-labelledby="rfModalTitle" class="rfDialog"><header><h2 id="rfModalTitle">${title}</h2>${btn("close", "×", "rfX", 'aria-label="閉じる"')}</header><div class="rfDialogBody">${inner}</div><div class="rfDialogFoot">${foot}</div></section></div>`;
   }
   function quizModal() {
+    const mode = EnoraDiagnoses[mainPage()];
+    const title = mode?.title || "エネルギー診断";
+    const bank = mode?.questions || questions;
     if (quizStep === 5) {
-      const cards = recommendations()
+      const result = mode?.result(answers);
+      const supply = woo ? woo.materials.filter(s => !s.group) : stones;
+      const recommended = result ? supply.map((s,id)=>({s,id}))
+        .filter(({s})=>result.names.includes(s.name))
+        .map(row=>({...row,score:result.preferences.filter(tag=>tagList(row.s).includes(tag)).length}))
+        .sort((a,b)=>b.score-a.score || result.names.indexOf(a.s.name)-result.names.indexOf(b.s.name)).slice(0,3) : recommendations();
+      const cards = recommended
         .map(({ id, s }) =>
           btn(
             "match",
@@ -317,15 +326,19 @@
         )
         .join("");
       return panel(
-        `<h3>${e(meanings[answers[2]])}</h3><p>あなたの願いと色の好みに合わせた天然石です。</p>${cards || "<p>該当する販売中の素材は現在ありません。</p>"}<p class="rfTiny">石言葉に基づく提案です。特定の効果を保証するものではありません。</p>`,
-        "エネルギー診断",
+        `<h3>${e(result?.title || meanings[answers[2]])}</h3><p>${e(result?.text || "あなたの願いと色の好みに合わせた天然石です。")}</p>${result?.scores ? `<p>${e(result.scores)}</p>` : ""}${cards || `<p>該当する販売中の素材は現在ありません。</p><a class="rfLight" href="#studio">工房を見る</a>`}<p class="rfTiny">石言葉に基づく提案です。特定の効果を保証するものではありません。</p>`,
+        title,
         btn("quizReset", "もう一度診断する", "rfLight"),
       );
     }
     const emojis = ["🌿", "✨", "🌙", "☀️", "💎", "🌸", "🌱", "💫", "🍃", "💜"];
+    const [prompt, options] = bank[quizStep];
+    const date = answers[0] || {};
+    const selectDate = (key, count, unit) => `<label>${unit}<select data-field="rf-sign-${key}"><option value="">選択</option>${Array.from({length:count},(_,i)=>`<option value="${i+1}" ${date[key]===i+1?"selected":""}>${i+1}</option>`).join("")}</select></label>`;
+    const dateFields = options ? "" : `<div class="rfSignDate">${selectDate("month",12,"月")}${selectDate("day",new Date(2024,date.month || 1,0).getDate(),"日")}</div>`;
     return panel(
-      `<h3>${questions[quizStep][0]}</h3><div class="rfAnswers">${questions[quizStep][1].map((s, i) => btn("answer", `<span>${emojis[i]}</span>${e(s)}`, "rfAnswer", `${at(i)} aria-pressed="${answers[quizStep] === i}"`)).join("")}</div><p class="rfTiny" role="status">${quizHint}</p>`,
-      "エネルギー診断",
+      `<h3>${prompt}</h3>${dateFields}<div class="rfAnswers">${(options || []).map((s, i) => btn("answer", `<span>${emojis[i]}</span>${e(s)}`, "rfAnswer", `${at(i)} aria-pressed="${answers[quizStep] === i}"`)).join("")}</div><p class="rfTiny" role="status">${quizHint}</p>`,
+      title,
       `${quizStep ? btn("prev", "前の質問", "rfLight") : ""}<small>${quizStep + 1} / 5</small>${btn("nextAnswer",quizStep===4?"結果を見る":"次の質問","rfDark")}`,
     );
   }
@@ -493,7 +506,7 @@
   function liveBead(vid) {
     for(const m of woo.materials) {
       const v=m.variants.find(value=>value.vid===vid);
-      if(v) return {id:0,variationId:vid,refName:m.name,refImage:v.image,mm:v.mm,threadLength:v.length,unitPrice:v.price};
+      if(v) return {id:0,variationId:vid,refName:m.name,refImage:v.image,mm:v.mm,shape:v.shape,threadLength:v.length,unitPrice:v.price};
     }
   }
   async function submitDesign(buy, el) {
@@ -647,7 +660,8 @@
         quizHint = "";
         break;
       case "nextAnswer":
-        if(answers[quizStep] == null) quizHint = "選択肢をひとつ選んでください。";
+        if(mainPage()==="zodiac" && quizStep===0 && !(answers[0]?.day && answers[0]?.month)) quizHint="誕生月と日を選んでください。";
+        else if(answers[quizStep] == null) quizHint = "選択肢をひとつ選んでください。";
         else {quizHint="";quizStep = Math.min(5, quizStep + 1);}
         break;
       case "prev":
@@ -708,7 +722,7 @@
       }
       case "close":
         layer = "";
-        if (["quiz","birthday","size-guide"].includes(mainPage())) {
+        if (["quiz","zodiac","elements","birthday","size-guide"].includes(mainPage())) {
           go("studio");
           return true;
         }
@@ -735,7 +749,12 @@
   }
   function change(field, el) {
     if (!field?.startsWith("rf-")) return false;
-    if (field === "rf-wrist")
+    if (field === "rf-sign-month" || field === "rf-sign-day") {
+      const date = answers[0] || {};
+      date[field.slice(8)] = Number(el.value);
+      if (date.day > new Date(2024,date.month || 1,0).getDate()) date.day = 0;
+      answers[0] = date; quizHint = "";
+    } else if (field === "rf-wrist")
       snapshotAndSave(() => {
         design.wrist = Number(el.value);
       });
@@ -867,7 +886,7 @@
   window.addEventListener("hashchange", () => {
     layer = "";
     gesture = null;
-    if (["#quiz","#birthday","#size-guide"].includes(location.hash)) noteFocus();
+    if (["#quiz","#zodiac","#elements","#birthday","#size-guide"].includes(location.hash)) noteFocus();
   });
   window.RefStudio = {
     studio: () => workspace(),

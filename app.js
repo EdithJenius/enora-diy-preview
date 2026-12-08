@@ -194,6 +194,8 @@ function render() {
     popular: RefHome.popular,
     studio: RefStudio.studio,
     quiz: RefStudio.quiz,
+    zodiac: RefStudio.quiz,
+    elements: RefStudio.quiz,
     birthday: RefStudio.birthday,
     "size-guide": RefStudio.sizeGuide,
     shop: RefShop.shop,
@@ -203,7 +205,7 @@ function render() {
     ...window.RefPages?.routes,
   };
   const key = mainPage();
-  if (key==="quiz" && document.body.dataset.page!=="quiz") RefStudio.resetQuiz();
+  if (["quiz","zodiac","elements"].includes(key) && document.body.dataset.page !== key) RefStudio.resetQuiz();
   if (woo) {
     const native = {shop:woo.shop,cart:woo.cart,checkout:woo.checkout,account:woo.account,login:woo.account,register:woo.account,forgot:woo.account,blog:woo.blog,tracking:woo.tracking};
     if (key === "policy" || key === "contact") {
@@ -211,7 +213,7 @@ function render() {
       if (Object.hasOwn(woo.policies || {}, slug)) { location.replace(woo.policies[slug]); return; }
     }
     if (native[key]) {location.replace(native[key]);return;}
-    if (["popular","birthday","product","post"].includes(key)) {location.replace("index.html"+location.hash);return;}
+    if (["birthday","product","post"].includes(key)) {location.replace("index.html"+location.hash);return;}
   }
   const draw = Object.hasOwn(routes, key) ? routes[key] : routes.home;
   document.body.dataset.page = key;
@@ -279,7 +281,7 @@ document.addEventListener("DOMContentLoaded", render, { once: true });
 
 if (woo?.activityMode === "real") {
   async function reportStudioVisit() {
-    if (document.hidden || !["studio","quiz","size-guide"].includes(mainPage())) return;
+    if (document.hidden || !["studio","quiz","zodiac","elements","size-guide"].includes(mainPage())) return;
     let visitor=localStorage.getItem("enora-visitor");
     if(!visitor){visitor=crypto.randomUUID();localStorage.setItem("enora-visitor",visitor);}
     try {const response=await fetch(woo.ajax,{method:"POST",body:new URLSearchParams({action:"enora_ping",nonce:woo.nonce,visitor})});

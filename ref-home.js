@@ -6,6 +6,7 @@
     ["studio", "工房"],
     ["popular", "人気作品"],
     ["shop", "現品セレクト"],
+    ["blog", "ブログ"],
     ["cart", "カート"],
     ["account", "アカウント"],
   ];
@@ -18,6 +19,9 @@
     cart: '<path d="M2 3h3l3 13h10l3-9H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',
     account:
       '<circle cx="12" cy="7" r="4"/><path d="M3 22v-3a9 9 0 0 1 18 0v3"/>',
+    blog:'<path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/>',
+    zodiac:'<path d="m3 17 6-11 5 9 7-7"/><circle cx="3" cy="17" r="2"/><circle cx="9" cy="6" r="2"/><circle cx="14" cy="15" r="2"/><circle cx="21" cy="8" r="2"/>',
+    elements:'<path d="M4 18C2 8 11 4 21 3c0 10-5 18-15 16m-2 3L16 9"/>',
     sparkle:
       '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',
     birthday:
@@ -29,7 +33,7 @@
     `<svg viewBox="0 0 24 24" aria-hidden="true" class="mvIcon">${iconPaths[k]}</svg>`;
   const navKey = (key) =>
     ({
-      quiz: "studio",
+      quiz: "studio", zodiac:"studio", elements:"studio",
       birthday: "studio",
       "size-guide": "studio",
       checkout: "cart",
@@ -39,11 +43,11 @@
       tracking: "account",
       product: "shop",
     })[key] || key;
-  const tickerPages = ["home", "studio", "shop", "quiz", "birthday", "size-guide"];
+  const tickerPages = ["home", "studio", "shop", "quiz", "zodiac", "elements", "birthday", "size-guide"];
   const independent = ["product", "checkout"];
   const noFoot = [
     "studio",
-    "quiz",
+    "quiz", "zodiac", "elements",
     "birthday",
     "size-guide",
     "popular",
@@ -77,7 +81,7 @@
     ["contact", "お問い合わせ"],
   ];
   function footer(key) {
-    return `${noFoot.includes(key) ? "" : `<footer class="mvFoot"><div class="mvFootRow"><section><h3>フォローする</h3><div class="mvNetworks">${["Instagram", "TikTok", "YouTube", "公式LINE"].map((n, i) => `<button data-act="rp-policy" data-policy="contact" aria-label="${n}のお問い合わせ">${["◎", "♪", "▶", "L"][i]}</button>`).join("")}</div></section><section><h3>お問い合わせ</h3><a href="mailto:enoradiyshop@gmail.com">✉　enoradiyshop@gmail.com</a><small>12:00〜21:00（日本時間）</small></section><section><h3>お支払い方法</h3><div class="mvPay"><span>クレジットカード</span><span>JPY</span></div></section></div><div class="mvFootLinks">${policyLinks.map(([slug, t]) => `<button data-act="rp-policy" data-policy="${slug}">${t}</button>`).join("")}<a href="#blog">ブログ</a><a href="#guide">ご利用ガイド</a></div><small class="mvPreviewNote">参考画像・参考価格によるプレビューです。決済は行われません。</small></footer>`}${["home", "shop"].includes(key) ? `<button class="mvChatBtn" aria-label="お問い合わせ" data-act="mv-chat">${ico("chat")}</button>` : ""}${chatOpen ? `<div class="mvChatShade" data-act="mv-chat-close"><section role="dialog" aria-modal="true" aria-label="カスタマーサポート" class="mvChatCard">${ico("chat")}<h2>カスタマーサポート</h2><p>下記のメールアドレスからお問い合わせください。</p><a class="mvMail" href="${woo ? e(woo.contact) : "mailto:enoradiyshop@gmail.com"}">${ico("mail")}<span><b>メール</b><small>enoradiyshop@gmail.com</small></span></a><button class="mvDark" data-act="mv-chat-close">閉じる</button></section></div>` : ""}`;
+    return `${noFoot.includes(key) ? "" : `<footer class="mvFoot"><div class="mvFootRow"><section><h3>公式SNS</h3><p><a href="https://line.me/ti/p/tF6X-zFmbj" target="_blank" rel="noopener">LINEで友だち追加</a></p><small>ENORADIY-OFFICIAL</small><div class="mvSocials">${["Facebook","Instagram","TikTok","YouTube","X"].map(name=>woo?.contacts?.[name] ? `<a href="${e(woo.contacts[name])}" rel="noopener" target="_blank">${name}</a>` : `<span>${name}</span>`).join("")}</div></section><section><h3>お問い合わせ</h3><a href="mailto:enoradiyshop@gmail.com">enoradiyshop@gmail.com</a>${woo?.contacts?.phone ? `<a href="tel:${e(woo.contacts.phone.replace(/[^0-9+]/g,""))}">${e(woo.contacts.phone)}</a>` : ""}<small>12:00〜21:00（日本時間）</small></section><section><h3>お支払い方法</h3><div class="mvPay"><span>${woo ? "ローカルテスト決済" : "プレビュー"}</span><span>JPY</span></div></section></div><div class="mvFootLinks">${policyLinks.map(([slug, t]) => `<button data-act="rp-policy" data-policy="${slug}">${t}</button>`).join("")}<a href="#blog">ブログ</a><a href="#guide">ご利用ガイド</a></div><small class="mvPreviewNote">参考画像・参考価格によるプレビューです。決済は行われません。</small></footer>`}${["home", "shop","blog","guide","popular"].includes(key) ? `<a class="mvLine" target="_blank" rel="noopener" aria-label="公式LINEで友だち追加" href="https://line.me/ti/p/tF6X-zFmbj">LINE</a>` : ""}${["home", "shop"].includes(key) ? `<button class="mvChatBtn" aria-label="お問い合わせ" data-act="mv-chat">${ico("chat")}</button>` : ""}${chatOpen ? `<div class="mvChatShade" data-act="mv-chat-close"><section role="dialog" aria-modal="true" aria-label="カスタマーサポート" class="mvChatCard">${ico("chat")}<h2>カスタマーサポート</h2><p>下記のメールアドレスからお問い合わせください。</p><a class="mvMail" href="${woo ? e(woo.contact) : "mailto:enoradiyshop@gmail.com"}">${ico("mail")}<span><b>メール</b><small>enoradiyshop@gmail.com</small></span></a><button class="mvDark" data-act="mv-chat-close">閉じる</button></section></div>` : ""}`;
   }
   const stoneNames =
     "ブラックアゲート|水晶|グリーンアベンチュリン|スカルチャーム|アメジスト|グリーンルチル|ゴールドスペーサー|フラワーチャーム|ブラックルチル|オブシディアン|アクアマリン|クロス|アマゾナイト|ムーンストーン|スモーキークォーツ|ライオンヘッド|レッドアゲート|スターチャーム|ブラックトルマリン|ウィッチハット|ホワイトチャーム|ジェイド|スノーフレークオブシディアン|ジルコニアスペーサー|ナイフチャーム|ガーネット|ゴールドルチル|カイヤナイト|スター|ラピスラズリ|アイチャーム|ハートドロップ|キャットチャーム|ホワイトデビル|デビルチャーム|スギライト|スカル|パンプキン|シルバースペーサー|ハートウィング|リフレクション|イニシャル J|レインボーオブシディアン|タイガーアイ|エンジェルウィング|オウル|シルバーハート|ブラックウィッチ|イニシャル P|イニシャル A|イニシャル H|イニシャル Y|ストロベリークォーツ|ブラックキャット|ローズクォーツ|ゴールドスペーサー|パープルラビットヘア|ピンクジルコニアチェーン|サンチャーム|ピンクオパール|ロードクロサイト|ロードナイト|モスアゲート|バットチャーム|レッドタイガーアイ|ブラックムーン|ピンクジルコニアドロップ|イニシャル S|ブルータイガーアイ|ブルームーンストーン|リバティチャーム|イニシャル D|シトリン|サン＆スター|サンストーン|レッドラビットヘア|グリーンファントム|シルバーオブシディアン|ゴールドチャーム".split(
@@ -106,7 +110,13 @@
   function gallery(items) {
     return `<div class="mvGrid">${items.map(card).join("")}</div>`;
   }
+  function storeGallery() {
+    const items = woo.popular || [];
+    if (!items.length) return '<p class="mvCatalogEmpty">人気作品は現在準備中です。</p>';
+    return `<div class="mvGrid">${items.map(p=>`<article class="mvDesignCard"><a href="${e(p.url)}"><img class="mvProductCover" src="${e(p.image)}" alt="${e(p.name)}"><h3>${e(p.name)}</h3><span>${yen(p.price)}</span></a></article>`).join("")}</div>`;
+  }
   function popular() {
+    if (woo) return `<div class="mvPage mvPopular"><h1>人気作品</h1>${storeGallery()}</div>`;
     const items =
       sortBy === "recent"
         ? data.items.slice()
@@ -143,6 +153,12 @@
         "sparkle",
       ],
       [
+        "zodiac", "星座診断", "誕生日と性格から、あなたの星座にちなんだ石へ", "zodiac",
+      ],
+      [
+        "elements", "五行診断", "木・火・土・金・水から、心に合う組み合わせへ", "elements",
+      ],
+      [
         "size-guide",
         "手首サイズガイド",
         "手首の測り方とサイズの目安を見る",
@@ -151,20 +167,11 @@
     ]
       .map(
         ([url, t, d, k], i) =>
-          `<a href="#${url}" style="--bg:url('${base}quiz-${i + 1}.webp')"><i>${ico(k)}</i><strong>${t}</strong><small>${d}</small></a>`,
+          `<a class="mvMatch-${url}" href="#${url}" style="--bg:url('${base}quiz-${[1,2,1,2][i]}.webp')"><i>${ico(k)}</i><strong>${t}</strong><small>${d}</small></a>`,
       )
       .join(
         "",
-      )}</div></section><section class="mvPopularHome"><h2>人気作品</h2>${gallery(first)}<a class="mvMore" href="#popular">もっと見る →</a></section>${stories(1, "あなたの毎日にそっと寄り添う、天然石のブレスレット", "光にかざすと透けて見える色や、一粒の中に広がる小さな模様。天然石には、ふと手を止めて眺めたくなる美しさがあります。<br>忙しい日に、手元を見てほっとひと息ついたり、新しい一歩を踏み出す朝に、石を選んだときの気持ちを思い出したり。あなたが選んだ石を、enora-diyが一粒ずつ手作業でつなぎます。この一本が、小さなお守りのように、あなたの毎日にそっと寄り添えますように。", "studio", "自分だけのブレスレットをデザインする →")}<section class="mvPicks" ${woo && !woo.ready.length ? "hidden" : ""}><h2>${woo ? "現品セレクション" : "現品の参考コレクション"}</h2><div class="mvPicksWrap"><div class="mvRail">${woo ? woo.ready.map(p=>`<a href="${e(p.url)}"><img loading="lazy" src="${e(p.image)}" alt="${e(p.name)}"><b>${e(p.name)}</b><small>${yen(p.price)}</small></a>`).join("") : data.featured
-      .map((f, i) => {
-        const shop = window.RefShop?.items?.find?.(
-          (s) => String(s.id) === f.id,
-        );
-        return `<a href="#product/${f.id}"><img loading="lazy" src="${base}pick-${i + 1}.webp" alt="${e(shop?.name || f.name)}"><b>${e(shop?.name || f.name)}</b><small>${shop?.price ? yen(shop.price) : "商品を見る"}</small></a>`;
-      })
-      .join(
-        "",
-      )}</div><button class="mvPrev" data-act="mv-rail" data-i="-1" aria-label="前の商品">‹</button><button class="mvNext" data-act="mv-rail" data-i="1" aria-label="次の商品">›</button></div></section>${stories(2, "天然石が持つ、それぞれの物語", "選び抜いた天然石を、丁寧な手仕事で。お守りのように身に着けられる一本をお届けします。", "shop", "詳しく見る ←")}<section class="mvReasons"><h2>あなたのデザインが、ブレスレットになるまで</h2><div>${["天然石を選び、順番を決める", "デザインに沿って一粒ずつ仕立てる", "完成写真をメールで確認する"].map((s, i) => `<figure><img src="images/craft${i + 1}.webp" loading="lazy" alt=""><figcaption>${s}</figcaption></figure>`).join("")}</div></section>${woo?.reviews?.length ? `<section class="mvReviews"><h2>お客様の声</h2><div>${woo.reviews.map(r=>`<blockquote><p>${e(r.text)}</p><cite>${e(r.name)}</cite></blockquote>`).join("")}</div></section>` : ""}</div>`;
+      )}</div></section><section class="mvPopularHome"><h2>人気作品</h2>${woo ? storeGallery() : gallery(first)}<a class="mvMore" href="#popular">もっと見る →</a></section>${stories(1, "あなたの毎日にそっと寄り添う、天然石のブレスレット", "光にかざすと透けて見える色や、一粒の中に広がる小さな模様。天然石には、ふと手を止めて眺めたくなる美しさがあります。<br>忙しい日に、手元を見てほっとひと息ついたり、新しい一歩を踏み出す朝に、石を選んだときの気持ちを思い出したり。あなたが選んだ石を、enora-diyが一粒ずつ手作業でつなぎます。この一本が、小さなお守りのように、あなたの毎日にそっと寄り添えますように。", "studio", "自分だけのブレスレットをデザインする →")}<section class="mvReasons"><h2>ENORAが選ばれる理由</h2><p>あなたのデザインが、ブレスレットになるまで</p><div>${["天然石を選び、順番を決める", "デザインに沿って一粒ずつ仕立てる", "完成写真をメールで確認する"].map((s, i) => `<figure><img src="images/craft${i + 1}.webp" loading="lazy" alt=""><figcaption>${s}</figcaption></figure>`).join("")}</div></section>${woo?.reviews?.length ? `<section class="mvReviews"><h2>お客様の声</h2><div>${woo.reviews.map(r=>`<blockquote><p>${e(r.text)}</p><cite>${e(r.name)}</cite></blockquote>`).join("")}</div></section>` : ""}</div>`;
   }
   function switchSlide(i) {
     slideIndex = i;
