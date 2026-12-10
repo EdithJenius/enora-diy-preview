@@ -138,6 +138,70 @@
   function hero() {
     return `<section class="mvHero mvEnoraHero" aria-label="ENORA-DIY"><h1 class="sr">ENORA-DIY 天然石ブレスレット工房</h1>${slides.map(([image, title, cta, url], i) => `<div class="mvSlide ${i === slideIndex ? "active" : ""}" aria-hidden="${i !== slideIndex}"><img src="images/${image}.webp" alt="${title}" fetchpriority="${i ? "auto" : "high"}"><a href="#${url}" aria-label="${title}・${cta}" ${i === slideIndex ? "" : 'tabindex="-1"'}><span>${cta} →</span></a></div>`).join("")}<div class="mvDots">${slides.map((_, i) => `<button data-act="mv-slide" data-i="${i}" aria-label="スライド ${i+1}" aria-pressed="${i === slideIndex}"></button>`).join("")}</div></section>`;
   }
+  let lookbook, loadingLookbook, reviewTimer, reviewObserver, reviewPaused=false, lastReviewTouch=0;
+  const prefersStill=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  async function getLookbook() {
+    const site="https://daily-palegoldenrod-boar-31.hostingersite.com";
+    const response=await fetch(site+"/?rest_route=/enora/v1/lookbook");
+    if(!response.ok)throw Error("lookbook");
+    const data=await response.json();
+    data.styles=data.styles.map(s=>({...s,image:new URL(s.image,site+"/atelier/").href}));
+    return data;
+  }
+
+  function reviewCard(r) {
+    const image=`<img src="${e(r.image)}" loading="lazy" width="74" height="74" alt="${e(r.name)}">`;
+    return `<article class="mvReviewCard"><div class="mvReviewIdentity">${r.url?`<a href="${e(r.url)}">${image}</a>`:image}<div><small>${r.example?"購入アイテム · レビュー例":r.verified?"購入アイテム":"アイテム"}</small><strong>${e(r.name)}</strong></div></div><p>${e(r.text)}</p></article>`;
+  }
+  function reviews() {
+    if(!lookbook) return '<section class="mvFeedback" aria-busy="true"><h2>お客様の声</h2></section>';
+    const rows=lookbook.reviews.length ? lookbook.reviews : lookbook.styles.flatMap(s=>s.notes.map(text=>({...s,text,example:true})));
+    if(!rows.length)return "";
+    return `<section class="mvFeedback" aria-label="お客様の声"><header><h2>お客様の声</h2><nav aria-label="レビューを切り替える"><button type="button" data-act="mv-review-prev" aria-label="前の行">↑</button><button type="button" data-act="mv-review-pause" aria-label="自動スクロール" aria-pressed="${!reviewPaused && !prefersStill()}">${reviewPaused||prefersStill()?"▶":"Ⅱ"}</button><button type="button" data-act="mv-review-next" aria-label="次の行">↓</button></nav></header><div class="mvReviewTrack" tabindex="0" aria-label="レビュー一覧"><div class="mvReviewRows">${rows.map(reviewCard).join("")}</div></div></section>`;
+  }
+  function scrollReview(direction) {
+    const track=document.querySelector(".mvReviewTrack");
+    if(!track || !track.firstElementChild)return;
+    const limit=track.scrollHeight-track.clientHeight;
+    const offsets=[...new Set([...track.querySelectorAll(".mvReviewCard")].map(card=>card.offsetTop))];
+    const atEnd=direction>0 && track.scrollTop>=limit-2;
+    const atStart=direction<0 && track.scrollTop<=2;
+    let target=direction>0 ? offsets.find(y=>y>track.scrollTop+2) ?? limit
+                           : offsets.reverse().find(y=>y<track.scrollTop-2) ?? 0;
+    if(atEnd)target=0;
+    if(atStart)target=limit;
+    track.scrollTo({top:target,behavior:prefersStill() || atEnd || atStart ? "instant" : "smooth"});
+  }
+  function setupReviews() {
+    clearInterval(reviewTimer);
+    const section=document.querySelector(".mvFeedback"),track=section?.querySelector(".mvReviewTrack");
+    if(!track)return;
+    const nav=section.querySelector("nav");
+    const rows=track.querySelector(".mvReviewRows");
+    const updateControls=()=>{
+      const cards=[...rows.children];
+      const starts=[...new Set(cards.map(card=>card.offsetTop))];
+      const visibleRows=matchMedia("(max-width:600px)").matches ? 2 : 1;
+      const height=starts[visibleRows] === undefined ? rows.offsetHeight : starts[visibleRows]-parseFloat(getComputedStyle(rows).rowGap);
+      track.style.maxHeight=height+"px";
+      nav.hidden=track.scrollHeight<=track.clientHeight+1;
+    };
+    reviewObserver=new ResizeObserver(updateControls);
+    reviewObserver.observe(rows);
+    updateControls();
+    track.addEventListener("pointerdown",()=>{lastReviewTouch=Date.now();},{passive:true});
+    track.onkeydown=ev=>{
+      if(!["ArrowUp","ArrowDown"].includes(ev.key))return;
+      ev.preventDefault();scrollReview(ev.key==="ArrowDown"?1:-1);
+    };
+    nav.querySelector('[data-act="mv-review-pause"]').hidden=prefersStill();
+    reviewTimer=setInterval(()=>{
+      updateControls();
+      if(!nav.hidden && !reviewPaused && !prefersStill() && !document.hidden && !section.matches(":hover,:focus-within") &&
+          !document.querySelector("dialog[open]") && Date.now()-lastReviewTouch>6000)scrollReview(1);
+    },4200);
+  }
+
   function stories(n, title, body, link, cta) {
     return `<section class="mvStory ${n === 2 ? "reverse" : ""}"><img loading="lazy" src="${n === 1 ? "images/atelier.webp" : base + "story-2.webp"}" alt="天然石と手仕事"><div><h2>${title}</h2><p>${body}</p><a class="mvBlackLink" href="#${link}">${cta}</a></div></section>`;
   }
@@ -171,7 +235,7 @@
       )
       .join(
         "",
-      )}</div></section><section class="mvPopularHome"><h2>人気作品</h2>${woo ? storeGallery() : gallery(first)}<a class="mvMore" href="#popular">もっと見る →</a></section>${stories(1, "あなたの毎日にそっと寄り添う、天然石のブレスレット", "光にかざすと透けて見える色や、一粒の中に広がる小さな模様。天然石には、ふと手を止めて眺めたくなる美しさがあります。<br>忙しい日に、手元を見てほっとひと息ついたり、新しい一歩を踏み出す朝に、石を選んだときの気持ちを思い出したり。あなたが選んだ石を、enora-diyが一粒ずつ手作業でつなぎます。この一本が、小さなお守りのように、あなたの毎日にそっと寄り添えますように。", "studio", "自分だけのブレスレットをデザインする →")}<section class="mvReasons"><h2>ENORAが選ばれる理由</h2><p>あなたのデザインが、ブレスレットになるまで</p><div>${["天然石を選び、順番を決める", "デザインに沿って一粒ずつ仕立てる", "完成写真をメールで確認する"].map((s, i) => `<figure><img src="images/craft${i + 1}.webp" loading="lazy" alt=""><figcaption>${s}</figcaption></figure>`).join("")}</div></section>${woo?.reviews?.length ? `<section class="mvReviews"><h2>お客様の声</h2><div>${woo.reviews.map(r=>`<blockquote><p>${e(r.text)}</p><cite>${e(r.name)}</cite></blockquote>`).join("")}</div></section>` : ""}</div>`;
+      )}</div></section><section class="mvPopularHome"><h2>人気作品</h2>${woo ? storeGallery() : gallery(first)}<a class="mvMore" href="#popular">もっと見る →</a></section>${reviews()}<section class="mvReasons"><h2>ENORAが選ばれる理由</h2><p>あなたのデザインが、ブレスレットになるまで</p><div>${["天然石を選び、順番を決める", "デザインに沿って一粒ずつ仕立てる", "完成写真をメールで確認する"].map((s, i) => `<figure><img src="images/craft${i + 1}.webp" loading="lazy" alt=""><figcaption>${s}</figcaption></figure>`).join("")}</div></section></div>`;
   }
   function switchSlide(i) {
     slideIndex = i;
@@ -187,6 +251,19 @@
       .forEach((n, j) => n.setAttribute("aria-pressed", String(j === i)));
   }
   function afterRender(key) {
+    clearInterval(reviewTimer);
+    reviewObserver?.disconnect();
+    if(key==="home" && !lookbook){
+      if(!loadingLookbook)loadingLookbook=getLookbook().then(data=>{
+        lookbook=data;
+        const el=document.querySelector(".mvFeedback");
+        if(el){el.outerHTML=reviews();setupReviews();}
+      }).catch(()=>{
+        loadingLookbook=null;
+        const el=document.querySelector(".mvFeedback");
+        if(el){el.removeAttribute("aria-busy");el.insertAdjacentHTML("beforeend",'<button data-act="mv-reload">再読み込み</button>');}
+      });
+    }else if(key==="home")setupReviews();
     clearInterval(carouselTimer);
     if (
       key === "home" &&
@@ -204,6 +281,14 @@
   }
   function click(action, el, event) {
     switch (action) {
+      case "mv-review-prev":scrollReview(-1);return true;
+      case "mv-review-next":scrollReview(1);return true;
+      case "mv-review-pause":
+        reviewPaused=!reviewPaused;
+        el.setAttribute("aria-pressed",String(!reviewPaused));
+        el.textContent=reviewPaused?"▶":"Ⅱ";
+        return true;
+      case "mv-reload": render();return true;
       case "mv-slide":
         switchSlide(Number(el.dataset.i));
         afterRender("home");
