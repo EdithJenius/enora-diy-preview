@@ -12,12 +12,12 @@
     ["スターチャーム", 34, 10, 15],
     ["フラワーパーツ", 32, 8, 7],
   ];
-  const groups = ["石の意味", "カラー", "パーツ", "サイズ", "すべて","紐（ひも）"];
+  const groups = ["石の意味", "カラー", "パーツ", "サイズ", "紐（ひも）"];
   const subgroups = [
     meanings,
     colors,
     woo?.groups || ["スペーサー", "チャーム", "ビーズキャップ", "回転パーツ"],
-    [], ["すべて"], ["ゴム紐"],
+    [], ["ゴム紐"],
   ];
   const refFile = (n) =>
     "images/ref-studio/bead-" + String(n).padStart(2, "0") + ".webp";
@@ -55,7 +55,7 @@
   const btn = (a, t, cls = "", attrs = "") =>
     `<button type="button" class="${cls}" data-act="rf-${a}" ${attrs}>${t}</button>`;
   const at = (i) => `data-i="${i}"`;
-  let tab = 4,
+  let tab = 0,
     sub = 0,
     sizeFilter = 0,
     loose = false,
@@ -125,11 +125,11 @@
     );
   }
   function materials() {
-    if (tab === 5)
+    if (tab === 4)
       return `<div class="rfUtility"><h3>紐（ひも）</h3>${threads.map(([n, c], i) => btn("thread", `<i style="background:${c}"></i>${e(n)} <small>¥0</small>`, "rfThread", `${at(i)} aria-pressed="${design.thread === i}"`)).join("")}</div>`;
     if (woo) {
       const tiles = woo.materials.flatMap(m => {
-        const matches = tab===4 || (tab===2 ? m.group===subgroups[2][sub] : tab===0 ? tagList(m).includes(meanings[sub]) : m.colors.includes(colors[sub]));
+        const matches = (tab===2 ? m.group===subgroups[2][sub] : tab===0 ? tagList(m).includes(meanings[sub]) : m.colors.includes(colors[sub]));
         if (!matches) return [];
         return m.variants.filter(v=>!sizeFilter || v.mm===sizeFilter).map(v=>btn("live-add",`<span class="rfTileImg"><img src="${e(v.image)}" alt="" style="--px:${Math.min(46,3.5*v.mm)}px"></span><b>${e(m.name)}</b><span>${v.mm}mm · ${yen(v.price)}</span>`,"rfTile",`${at(v.vid)} aria-label="${e(m.name)} ${v.mm}mm を追加"`));
       });
@@ -162,11 +162,11 @@
     return `<div class="rfGrid">${ids.flatMap((i) => mm.map((s) => beadTile(i, s))).join("")}</div>`;
   }
   function library() {
-    const tabs = [4,0,1,2,3,5]
-      .map(i =>
+    const tabs = groups
+      .map((name, i) =>
         btn(
           "tab",
-          i === 3 ? `${ic("search")}${sizeFilter ? sizeFilter + "mm" : groups[i]}` : groups[i],
+          i === 3 ? `${ic("search")}${sizeFilter ? sizeFilter + "mm" : name}` : name,
           "",
           `${at(i)} aria-pressed="${i === 3 ? !!sizeFilter : tab === i}"`,
         ),
