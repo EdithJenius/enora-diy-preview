@@ -1363,3 +1363,16 @@ body:has(.rfPhotoMode) .mvDock {
     visibility: hidden;
   }
 }
+
+@media (max-width:767px) and (min-height:541px){.rfTray {width:clamp(270px, calc(100dvh - 580px), 350px)}}
+/* Allow panning and pinch zoom while disabling the browser's double-tap zoom. */
+:where(html,body,#app,.rfStudio,.rfLibrary,.rfTabs,.rfSide,.rfProductScroll,.rfDialogBody,.mvReviewTrack) {touch-action:manipulation}
+@media (max-width:767px) {
+  .rfTray > .rfRing {width:min(var(--span),var(--tray-width))}
+  .rfStudio .rfTile {height:124px}
+}
+@media (max-width:379px) and (min-height:541px) {
+  .rfTray {width:min(71.053vw,270px)}
+  .rfTray > .rfRing {width:min(calc(var(--span-units) * .263158vw),var(--tray-width))}
+  .rfStudio .rfTile {height:139px}
+}
