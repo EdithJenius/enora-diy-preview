@@ -1346,3 +1346,5 @@ body:has(.rfPhotoMode) .mvDock {
 .rfTray .rfWord{visibility:hidden;}
 
 .rfOnTray.rfCalibrated img {object-fit:fill;transform-origin:var(--ax) var(--ay);transform:translate(calc(50% - var(--ax)),calc(50% - var(--ay))) rotate(var(--angle))}
+
+.rfTray > .rfRing{width:var(--tray-width)}
