@@ -3,12 +3,12 @@
   const base = "images/ref-home/";
   const menuLinks = [
     ["home", "ホーム"],
-    ["studio", "工房"],
+    ["studio", "DIYする"],
     ["popular", "人気作品"],
-    ["shop", "現品セレクト"],
+    ["shop", "完成品"],
     ["blog", "ブログ"],
     ["cart", "カート"],
-    ["account", "アカウント"],
+    ["account", "マイページ"],
   ];
   const iconPaths = {
     home: '<path d="m3 10 9-8 9 8v11h-6v-7H9v7H3z"/>',
