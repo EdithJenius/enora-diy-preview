@@ -119,7 +119,7 @@
       ).length;
     return btn(
       "add",
-      `<span class="rfTileImg"><img src="${e(partImage(b))}" style="--px:${mm * 3.5}px" alt=""></span>${n ? `<sup>${n}</sup>` : ""}<b>${e(shortNames[partName(b)] || partName(b))}</b><span><em>${mm}mm</em><i> · </i>${yen(price(id, mm))}</span>`,
+      `<span class="rfTileImg${acc != null ? " rfFittingThumb" : ""}" style="--stone-px:${mm*3.5}px"><img src="${e(partImage(b))}" style="--px:${mm * 3.5}px" alt=""></span>${n ? `<sup>${n}</sup>` : ""}<b>${e(shortNames[partName(b)] || partName(b))}</b><span><em>${mm}mm</em><i> · </i>${yen(price(id, mm))}</span>`,
       "rfTile",
       `${at(id)} data-mm="${mm}" ${acc == null ? "" : `data-accessory="${acc}"`} title="${e(partName(b))} · ${mm}mm" data-rf-focus="tile-${id}-${mm}-${acc ?? "s"}" aria-label="${e(partName(b))} ${mm}mm を追加"`,
     );
@@ -131,7 +131,7 @@
       const tiles = woo.materials.flatMap(m => {
         const matches = (tab===2 ? m.group===subgroups[2][sub] : tab===0 ? tagList(m).includes(meanings[sub]) : m.colors.includes(colors[sub]));
         if (!matches) return [];
-        return m.variants.filter(v=>!sizeFilter || v.mm===sizeFilter).map(v=>btn("live-add",`<span class="rfTileImg"><img src="${e(v.image)}" alt="" style="--px:${Math.min(46,3.5*v.mm)}px"></span><b>${e(m.name)}</b><span>${v.mm}mm · ${yen(v.price)}</span>`,"rfTile",`${at(v.vid)} aria-label="${e(m.name)} ${v.mm}mm を追加"`));
+        return m.variants.filter(v=>!sizeFilter || v.mm===sizeFilter).map(v=>btn("live-add",`<span class="rfTileImg${m.group ? " rfFittingThumb" : ""}" style="--stone-px:${v.mm*3.5}px"><img src="${e(v.image)}" alt="" style="--px:${Math.min(46,3.5*v.mm)}px"></span><b>${e(m.name)}</b><span>${v.mm}mm · ${yen(v.price)}</span>`,"rfTile",`${at(v.vid)} aria-label="${e(m.name)} ${v.mm}mm を追加"`));
       });
       return tiles.length ? '<div class="rfGrid">'+tiles.join('')+'</div>' : '<div class="rfNoMatches">現在、この条件で販売中の素材はありません。<a href="index.html#studio">参考素材でデザインを試す</a></div>';
     }
@@ -968,6 +968,7 @@
       .then(settings=>{
         if (!settings || !Number.isFinite(settings.percent) || !settings.dimensions) return;
         accessoryDisplay=settings;
+        document.documentElement.style.setProperty("--accessory-scale",String(settings.percent/100));
         if (gesture || (settings.percent===125 && !Object.keys(settings.dimensions).length)) return;
         const ring=document.querySelector(".rfTray .rfRing"),photo=document.querySelector(".rfPhotoStage .rfRing");
         if (ring) ring.outerHTML=ringImages();
