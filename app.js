@@ -134,7 +134,7 @@ let design = read("design", { beads: [], thread: 0, wrist: 16 }),
   gift = false,
   region = "other",
   discount = false,
-  sound = false;
+  sound = window.EnoraSound?.preference(read("sound",true)) ?? read("sound",true);
 function mainPage() {
   const route = location.hash.slice(1).split("/")[0];
   if (route === "catalog") return "studio";
@@ -242,22 +242,38 @@ function add(i) {
   say(stones[i].name + "を追加しました");
   playBeadSound();
 }
+let beadAudio;
 function playBeadSound() {
-  if (sound) {
-    try {
-      const a = new AudioContext(),
-        osc = a.createOscillator(),
-        gain = a.createGain();
-      osc.type = "sine";
-      osc.frequency.value = 820;
-      gain.gain.setValueAtTime(0.045, a.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.07);
-      osc.connect(gain).connect(a.destination);
-      osc.start();
-      osc.stop(a.currentTime + 0.08);
-      osc.onended = () => a.close();
-    } catch {}
-  }
+  if(!sound)return;
+  const Audio=window.AudioContext || window.webkitAudioContext;
+  if(!Audio)return;
+  try {
+    beadAudio ??= new Audio();
+    const context=beadAudio;
+    const strike=()=>{
+      const start=context.currentTime;
+      const filter=context.createBiquadFilter();
+      filter.type="lowpass";
+      filter.frequency.value=4500;
+      filter.connect(context.destination);
+      const strength=0.6;
+      const layers=[
+        ["triangle",2500+800*Math.random(),0.4*strength,0.02,0.03],
+        ["sine",700+300*Math.random(),0.7*strength,0.08,0.10]
+      ];
+      for(const [wave,frequency,volume,decay,end] of layers){
+        const tone=context.createOscillator(), gain=context.createGain();
+        tone.type=wave;
+        tone.frequency.setValueAtTime(frequency,start);
+        gain.gain.setValueAtTime(volume,start);
+        gain.gain.exponentialRampToValueAtTime(0.001,start+decay);
+        tone.connect(gain).connect(filter);
+        tone.start(start);tone.stop(start+end);
+        tone.onended=()=>{tone.disconnect();gain.disconnect();if(wave==="sine")filter.disconnect();};
+      }
+    };
+    if(context.state==="running")strike();else context.resume().then(strike).catch(()=>{});
+  } catch {}
 }
 function pageModules() {
   return [window.RefHome, window.RefStudio, window.RefShop, window.RefPages];
