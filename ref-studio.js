@@ -224,6 +224,27 @@
     return {slots,strandRadius,contactRadius:strandRadius*Math.cos(pitch/2),scale:2.836*normalMm/commonWidth};
   }
   let accessoryDisplay={percent:125,dimensions:{}};
+  function currentVariant(b) {
+    if (!b.variationId) return null;
+    for (const material of woo?.materials || []) {
+      const variant=material.variants.find(v=>v.vid===b.variationId);
+      if (variant) return variant;
+    }
+    return null;
+  }
+  function occupiedWidth(b) {
+    return accessoryDisplay.dimensions[b.collectionKey]?.thread_mm ?? currentVariant(b)?.length ?? b.threadLength ?? b.mm;
+  }
+  function circumferenceText(list) {
+    return (list.reduce((sum,b)=>sum+occupiedWidth(b),0)/10).toFixed(1)+"cm";
+  }
+  function configuredShape(b) {
+    const overrides=accessoryDisplay.dimensions[b.collectionKey];
+    if (!overrides) return currentVariant(b)?.shape || b.shape;
+    const shape={...b.shape,...overrides};
+    if (shape.mount_mm != null) shape.anchor_y=Math.min(100,100*shape.mount_mm/(shape.height || b.mm));
+    return shape;
+  }
   const templateFittings=new Set("绞刑骷髅 金色皓石隔离 蝴蝶小花朵 十字架 狮子头 星星五角 巫师帽 白色僵尸 单锆石隔离 三把刀 独立五角星 恶魔之眼挂坠 水滴爱心 金小猫 白色魔鬼 魔鬼 骷髅头 南瓜 银锆石隔片 爱心翅膀 倒影 金J 天使翅膀 黑猫头鹰 银色爱心锆石隔片 黑巫师 金P 金A 金H 金Y 黑猫 金锆石隔片 金色粉锆石长链提溜 太阳 黑蝙蝠 黑月亮 金色粉锆石提溜 银S 自由女神 金D 星星太阳 金色双葫芦提溜".split(" "));
   function ringImages(preview = false) {
     const list = design.beads;
@@ -231,7 +252,7 @@
     // Cropped accessory images, with the eyelet measured from their upper edge.
     const fittings = [[119/210,52],[91/153,14],[123/184,13],[53/110,50],[95/204,50],[55/115,50]];
     const shapes = list.map(b=>{
-      if(b.shape || b.refImage || !extras[b.accessory])return b.shape;
+      if(b.shape || b.refImage || !extras[b.accessory])return configuredShape(b);
       const file=extras[b.accessory][1], [aspect,anchor]=fittings[file-32];
       return {width:b.mm*aspect,height:b.mm,anchor_x:50,anchor_y:anchor,file};
     });
@@ -245,7 +266,7 @@
       // still measure the physical design, and fittings keep their own hole spacing.
       const shape=shapes[i];
       if(shape?.file)return baseWidths[i]*(shape.anchor_y<25 ? 0.55 : 0.98);
-      return 2.836*Math.max(0.1,(b.threadLength ?? b.mm)+(shape?.gap || 0))*(shape ? 1 : 0.95);
+      return 2.836*Math.max(0.1,occupiedWidth(b)+(shape?.gap || 0))*(shape ? 1 : 0.95);
     });
     // Scale the image about its hole independently of string length and bead contact.
     const scales=list.map((b,i)=>{
@@ -253,8 +274,8 @@
       const liveGroup=b.accessoryGroup ?? (b.variationId && woo?.materials?.find(m=>m.variants.some(v=>v.vid===b.variationId))?.group);
       return liveGroup || extras[b.accessory] || templateFittings.has(templateName) ? accessoryDisplay.percent/100 : 1;
     });
-    const diameters=baseWidths.map((w,i)=>(accessoryDisplay.dimensions[list[i].collectionKey]?.width*2.836 || w)*scales[i]);
-    const heights=baseHeights.map((h,i)=>(accessoryDisplay.dimensions[list[i].collectionKey]?.height*2.836 || h)*scales[i]);
+    const diameters=baseWidths.map((w,i)=>w*scales[i]);
+    const heights=baseHeights.map((h,i)=>h*scales[i]);
     const nativeContact=template ? template.contactRadius*template.scale : 0;
     const halfWidths=lengths.map((length,i)=>slots[i]
       ? nativeContact*Math.tan((slots[i].before+slots[i].after)/2) : length/2);
@@ -318,7 +339,7 @@
           "pick",
           `<img draggable="false" src="${e(fitted?.file ? "https://daily-palegoldenrod-boar-31.hostingersite.com/atelier/atelier-part-"+fitted.file+".webp" : partImage(b))}" alt="">`,
           fitted ? "rfOnTray rfCalibrated" : "rfOnTray",
-          `${at(i)} style="left:${x}%;top:${y}%;width:${width}%;aspect-ratio:${ratio};--angle:${angle + Math.PI / 2 + templateOffset + (b.shape?.angle || 0)*Math.PI/180}rad;--ax:${fitted?.anchor_x ?? 50}%;--ay:${fitted?.anchor_y ?? 50}%" aria-label="${e(partName(b))} ${i + 1}粒目" ${preview ? 'tabindex="-1"' : ""}`,
+          `${at(i)} style="left:${x}%;top:${y}%;width:${width}%;aspect-ratio:${ratio};--angle:${angle + Math.PI / 2 + templateOffset + (fitted?.angle || 0)*Math.PI/180}rad;--ax:${fitted?.anchor_x ?? 50}%;--ay:${fitted?.anchor_y ?? 50}%" aria-label="${e(partName(b))} ${i + 1}粒目" ${preview ? 'tabindex="-1"' : ""}`,
         );
       })
       .join("");
@@ -339,7 +360,7 @@
   function summary() {
     const list = design.beads,
       items = bill();
-    return `<section class="rfSummary rfGlass"><div class="rfSumHead"><small>デザイン概要</small>${btn("settings", ic("settings"), "rfSettingsIcon", 'aria-label="デザイン設定" title="紐・手首サイズ・追加音"')}</div><div class="rfStats"><strong><small>¥</small>${total(list).toLocaleString("ja-JP")}</strong><div><span>素材数　 <b>${list.length} / 35</b></span><span>推定周長　 <b>${length(list).toFixed(1)}cm</b></span></div></div>${items.length ? `<div class="rfBom">${btn("bill", `使用素材 <small>${items.length}種類</small> <i>${bom ? "⌃" : "⌄"}</i>`, "", `aria-expanded="${bom}"`)}${bom ? billRows(items) : ""}</div>` : ""}<div class="rfSummaryActions">${btn("buy", (woo ? "購入手続きへ" : "見積もりを見る"), "rfDark")}${btn("cart", "カートに入れる", "rfDark rfSoftDark")}</div></section>`;
+    return `<section class="rfSummary rfGlass"><div class="rfSumHead"><small>デザイン概要</small>${btn("settings", ic("settings"), "rfSettingsIcon", 'aria-label="デザイン設定" title="紐・手首サイズ・操作音"')}</div><div class="rfStats"><strong><small>¥</small>${total(list).toLocaleString("ja-JP")}</strong><div><span>素材数　 <b>${list.length} / 35</b></span><span>推定周長　 <b data-rf-length>${circumferenceText(list)}</b></span></div></div>${items.length ? `<div class="rfBom">${btn("bill", `使用素材 <small>${items.length}種類</small> <i>${bom ? "⌃" : "⌄"}</i>`, "", `aria-expanded="${bom}"`)}${bom ? billRows(items) : ""}</div>` : ""}<div class="rfSummaryActions">${btn("buy", (woo ? "購入手続きへ" : "見積もりを見る"), "rfDark")}${btn("cart", "カートに入れる", "rfDark rfSoftDark")}</div></section>`;
   }
   const scatterLabel = () => loose ? "ブレスレットに戻す" : "ビーズをほどく";
   function toolsPanel() {
@@ -358,7 +379,7 @@
     const scatter = btn("loosen", scatterLabel(), "rfBillToggle rfScatter", list.length ? "" : "disabled");
     return `<div class="rfMobileTop"><div class="rfMiniStats">${[
       ["価格", yen(total(list))],
-      ["周長", length(list).toFixed(1) + "cm"],
+      ["周長", `<span data-rf-length>${circumferenceText(list)}</span>`],
       ["粒数", list.length],
     ]
       .map(([t, v]) => `<span><small>${t}</small>${v}</span>`)
@@ -515,7 +536,7 @@
         `<label>手首周り <select data-field="rf-wrist">${opts(
           Array.from({ length: 21 }, (_, i) => 12 + i / 2),
           design.wrist,
-        )}</select> cm</label>${btn("guide", "サイズガイド", "rfLight")}<h3>紐（ひも）</h3><div class="rfUtility">${threads.map(([n, c], i) => btn("thread", `<i style="background:${c}"></i>${n} <small>¥0</small>`, "rfThread", `${at(i)} aria-pressed="${design.thread === i}"`)).join("")}</div>${btn("sound", sound ? "追加音をオフにする" : "追加音をオンにする", "rfLight")}`,
+        )}</select> cm</label>${btn("guide", "サイズガイド", "rfLight")}<h3>紐（ひも）</h3><div class="rfUtility">${threads.map(([n, c], i) => btn("thread", `<i style="background:${c}"></i>${n} <small>¥0</small>`, "rfThread", `${at(i)} aria-pressed="${design.thread === i}"`)).join("")}</div>${btn("sound", sound ? "操作音をオフにする" : "操作音をオンにする", "rfLight")}`,
         "デザイン設定",
       );
     return "";
@@ -698,6 +719,9 @@
         break;
       case "sound":
         sound = !sound;
+        write("sound",sound);
+        window.EnoraSound?.setEnabled(sound);
+        if(sound)playBeadSound();
         break;
       case "thread":
         snapshotAndSave(() => {
@@ -969,6 +993,7 @@
         if (!settings || !Number.isFinite(settings.percent) || !settings.dimensions) return;
         accessoryDisplay=settings;
         document.documentElement.style.setProperty("--accessory-scale",String(settings.percent/100));
+        document.querySelectorAll("[data-rf-length]").forEach(el=>el.textContent=circumferenceText(design.beads));
         if (gesture || (settings.percent===125 && !Object.keys(settings.dimensions).length)) return;
         const ring=document.querySelector(".rfTray .rfRing"),photo=document.querySelector(".rfPhotoStage .rfRing");
         if (ring) ring.outerHTML=ringImages();
