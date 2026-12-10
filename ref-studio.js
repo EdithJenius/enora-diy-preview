@@ -332,10 +332,11 @@
       items = bill();
     return `<section class="rfSummary rfGlass"><div class="rfSumHead"><small>デザイン概要</small>${btn("settings", ic("settings"), "rfSettingsIcon", 'aria-label="デザイン設定" title="紐・手首サイズ・追加音"')}</div><div class="rfStats"><strong><small>¥</small>${total(list).toLocaleString("ja-JP")}</strong><div><span>素材数　 <b>${list.length} / 35</b></span><span>推定周長　 <b>${length(list).toFixed(1)}cm</b></span></div></div>${items.length ? `<div class="rfBom">${btn("bill", `使用素材 <small>${items.length}種類</small> <i>${bom ? "⌃" : "⌄"}</i>`, "", `aria-expanded="${bom}"`)}${bom ? billRows(items) : ""}</div>` : ""}<div class="rfSummaryActions">${btn("buy", (woo ? "購入手続きへ" : "見積もりを見る"), "rfDark")}${btn("cart", "カートに入れる", "rfDark rfSoftDark")}</div></section>`;
   }
+  const scatterLabel = () => loose ? "ブレスレットに戻す" : "ビーズをほどく";
   function toolsPanel() {
     const rows = [
       ["preview", "photo", "作品プレビュー"],
-      ["loosen", "loose", loose ? "ブレスレットに戻す" : "ビーズをほどく"],
+      ["loosen", "loose", scatterLabel()],
       ["clear", "clear", "すべてクリア"],
       ["undo", "undo", "元に戻す"],
       ["buy", "bag", (woo ? "購入手続きへ" : "見積もりを見る")],
@@ -344,6 +345,8 @@
   }
   function mobileBar() {
     const list = design.beads;
+    const materialList = list.length ? btn("mobileBill", "☷　使用素材　⌄", "rfBillToggle", `aria-expanded="${layer === "mobileBill"}"`) : "";
+    const scatter = btn("loosen", scatterLabel(), "rfBillToggle rfScatter", list.length ? "" : "disabled");
     return `<div class="rfMobileTop"><div class="rfMiniStats">${[
       ["価格", yen(total(list))],
       ["周長", length(list).toFixed(1) + "cm"],
@@ -352,7 +355,7 @@
       .map(([t, v]) => `<span><small>${t}</small>${v}</span>`)
       .join(
         "",
-      )}</div><div>${btn("cart", "カートに入れる", "rfDark")}${btn("buy", (woo ? "購入手続きへ" : "見積もりを見る"), "rfDark rfHot")}</div></div>${list.length ? `<div class="rfMobileBill">${btn("mobileBill", "☷　使用素材　⌄", "rfBillToggle", `aria-expanded="${layer === "mobileBill"}"`)}</div>` : ""}<div class="rfMobileTools"><div>${inspiration("energy", "energy", "エネルギー")}${inspiration("guide", "birth", "手首サイズ")}</div><div>${design.beads.length ? `<div class="rfMobileExtra">${btn("preview", ic("photo"), "rfRound", 'aria-label="作品プレビュー"')}${btn("actions", ic("settings"), "rfRound", 'aria-label="操作ツール"')}</div>` : ""}${btn("undo", ic("undo"), "rfRound", 'aria-label="元に戻す"')}${btn("clear", ic("clear"), "rfRound", 'aria-label="すべてクリア"')}</div></div>`;
+      )}</div><div>${btn("cart", "カートに入れる", "rfDark")}${btn("buy", (woo ? "購入手続きへ" : "見積もりを見る"), "rfDark rfHot")}</div></div><div class="rfMobileBill">${materialList}${scatter}</div><div class="rfMobileTools"><div>${inspiration("energy", "energy", "エネルギー")}${inspiration("guide", "birth", "手首サイズ")}</div><div>${design.beads.length ? `<div class="rfMobileExtra">${btn("preview", ic("photo"), "rfRound", 'aria-label="作品プレビュー"')}${btn("actions", ic("settings"), "rfRound", 'aria-label="操作ツール"')}</div>` : ""}${btn("undo", ic("undo"), "rfRound", 'aria-label="元に戻す"')}${btn("clear", ic("clear"), "rfRound", 'aria-label="すべてクリア"')}</div></div>`;
   }
   function panel(inner, title, foot = "") {
     return `<div class="rfOverlay"><section role="dialog" aria-modal="true" aria-labelledby="rfModalTitle" class="rfDialog"><header><h2 id="rfModalTitle">${title}</h2>${btn("close", "×", "rfX", 'aria-label="閉じる"')}</header><div class="rfDialogBody">${inner}</div><div class="rfDialogFoot">${foot}</div></section></div>`;
@@ -831,7 +834,16 @@
     ring?.style.setProperty("--tilt", tilt + "deg");
   }
   let gesture = null;
+  let ignoreDragClick = false;
+  // Touch browsers can send the drag's click to the replacement bead after redraw.
+  document.addEventListener("click", ev => {
+    if (!ignoreDragClick || ev.detail === 0) return;
+    ignoreDragClick = false;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+  }, true);
   document.addEventListener("pointerdown", (ev) => {
+    ignoreDragClick = false;
     const node = ev.target.closest(".rfPhotoStage, .rfTray .rfOnTray");
     if (!node || !ev.isPrimary || ev.button !== 0) return;
     gesture = {
@@ -868,8 +880,7 @@
     node.style.translate = node.style.zIndex = "";
     if (!moved || ev.type !== "pointerup" || node.matches(".rfPhotoStage"))
       return;
-    // A drag followed by pointerup also dispatches a click on the captured bead.
-    node.addEventListener("click", (e) => e.stopPropagation(), { once: true });
+    ignoreDragClick = true;
     const from = Number(node.dataset.i);
     if (loose) {
       const board = node.closest(".rfRing").getBoundingClientRect();
