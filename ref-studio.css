@@ -1348,3 +1348,18 @@ body:has(.rfPhotoMode) .mvDock {
 .rfOnTray.rfCalibrated img {object-fit:fill;transform-origin:var(--ax) var(--ay);transform:translate(calc(50% - var(--ax)),calc(50% - var(--ay))) rotate(var(--angle))}
 
 .rfTray > .rfRing{width:var(--tray-width)}
+
+@media (max-width: 1023px) {
+  .rfMobileBill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rfMobileBill .rfScatter {
+    min-height: 38px;
+    white-space: nowrap;
+  }
+  .rfStudio:has(.rfBillCard) .rfScatter {
+    visibility: hidden;
+  }
+}
