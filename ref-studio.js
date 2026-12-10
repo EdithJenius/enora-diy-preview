@@ -223,6 +223,8 @@
     const normalMm=commonWidth>.19?10:commonWidth<.109?6:8;
     return {slots,strandRadius,contactRadius:strandRadius*Math.cos(pitch/2),scale:2.836*normalMm/commonWidth};
   }
+  let accessoryDisplay={percent:125,dimensions:{}};
+  const templateFittings=new Set("绞刑骷髅 金色皓石隔离 蝴蝶小花朵 十字架 狮子头 星星五角 巫师帽 白色僵尸 单锆石隔离 三把刀 独立五角星 恶魔之眼挂坠 水滴爱心 金小猫 白色魔鬼 魔鬼 骷髅头 南瓜 银锆石隔片 爱心翅膀 倒影 金J 天使翅膀 黑猫头鹰 银色爱心锆石隔片 黑巫师 金P 金A 金H 金Y 黑猫 金锆石隔片 金色粉锆石长链提溜 太阳 黑蝙蝠 黑月亮 金色粉锆石提溜 银S 自由女神 金D 星星太阳 金色双葫芦提溜".split(" "));
   function ringImages(preview = false) {
     const list = design.beads;
     if (!list.length) return "";
@@ -236,21 +238,29 @@
     const source=window.ENORA_DESIGNS?.items[design.templateIndex]?.beads;
     const template=source && list.some(b=>Number.isInteger(b.refSlot) && source[b.refSlot]) ? templateSectors(source) : null;
     const slots=list.map(b=>template?.slots[b.refSlot]);
-    const diameters=list.map((b,i)=>slots[i] ? slots[i].w*template.scale : 2.836*(shapes[i]?.width || b.mm));
-    const heights=list.map((b,i)=>slots[i] ? slots[i].h*template.scale : 2.836*(shapes[i]?.height || b.mm));
+    const baseWidths=list.map((b,i)=>slots[i] ? slots[i].w*template.scale : 2.836*(shapes[i]?.width || b.mm));
+    const baseHeights=list.map((b,i)=>slots[i] ? slots[i].h*template.scale : 2.836*(shapes[i]?.height || b.mm));
     const lengths = list.map((b,i)=>{
       // Use the cropped stone silhouette for visual contact. Saved thread lengths
       // still measure the physical design, and fittings keep their own hole spacing.
       const shape=shapes[i];
-      if(shape?.file)return diameters[i]*(shape.anchor_y<25 ? 0.55 : 0.98);
+      if(shape?.file)return baseWidths[i]*(shape.anchor_y<25 ? 0.55 : 0.98);
       return 2.836*Math.max(0.1,(b.threadLength ?? b.mm)+(shape?.gap || 0))*(shape ? 1 : 0.95);
     });
+    // Scale the image about its hole independently of string length and bead contact.
+    const scales=list.map((b,i)=>{
+      const templateName=slots[i] && window.ENORA_DESIGNS.names[source[b.refSlot][1]];
+      const liveGroup=b.accessoryGroup ?? (b.variationId && woo?.materials?.find(m=>m.variants.some(v=>v.vid===b.variationId))?.group);
+      return liveGroup || extras[b.accessory] || templateFittings.has(templateName) ? accessoryDisplay.percent/100 : 1;
+    });
+    const diameters=baseWidths.map((w,i)=>(accessoryDisplay.dimensions[list[i].collectionKey]?.width*2.836 || w)*scales[i]);
+    const heights=baseHeights.map((h,i)=>(accessoryDisplay.dimensions[list[i].collectionKey]?.height*2.836 || h)*scales[i]);
     const nativeContact=template ? template.contactRadius*template.scale : 0;
     const halfWidths=lengths.map((length,i)=>slots[i]
       ? nativeContact*Math.tan((slots[i].before+slots[i].after)/2) : length/2);
     const {spans,radii}=contactSectors(halfWidths);
     const radialOffsets=slots.map((slot,i)=>slot
-      ? slot.distance*template.scale-Math.hypot(nativeContact,halfWidths[i]) : 0);
+      ? (slot.distance*template.scale-Math.hypot(nativeContact,halfWidths[i]))*scales[i] : 0);
     let boundary=template ? template.slots[0].bearing-template.slots[0].before : 0;
     const angles=spans.map((span,i)=>{
       const slot=slots[i],fraction=slot ? slot.before/(slot.before+slot.after) : .5;
@@ -268,7 +278,7 @@
     // Tightly clustered hanging ornaments may share almost the same hole in an
     // imported layout. Spread their attachment points within the neighbouring
     // bead shoulders and keep each image aligned to its own radial direction.
-    const hangs=slots.map((slot,i)=>slot && radialOffsets[i]>diameters[i]*.12);
+    const hangs=slots.map((slot,i)=>slot && radialOffsets[i]>baseWidths[i]*scales[i]*.12);
     if(!scattered && hangs.some(Boolean)){
       const start=hangs.indexOf(false)+1;
       for(let k=0;k<list.length;){
@@ -312,9 +322,8 @@
         );
       })
       .join("");
-    return `<div class="rfRing ${preview ? "rfRaised" : ""}" style="--span:${board}px;--tray-width:${scattered ? 100 : trayWidth}%;--photo-width:${photoWidth}%;--turn:${roll}deg;--tilt:${tilt}deg">${rope}${beads}</div>`;
+    return `<div class="rfRing ${preview ? "rfRaised" : ""}" style="--span:${board}px;--span-units:${board};--tray-width:${scattered ? 100 : trayWidth}%;--photo-width:${photoWidth}%;--turn:${roll}deg;--tilt:${tilt}deg">${rope}${beads}</div>`;
   }
-
   function bill() {
     const items = new Map();
     for (const bead of design.beads) {
@@ -562,7 +571,7 @@
   function liveBead(vid) {
     for(const m of woo.materials) {
       const v=m.variants.find(value=>value.vid===vid);
-      if(v) return {id:0,variationId:vid,refName:m.name,refImage:v.image,mm:v.mm,shape:v.shape,threadLength:v.length,unitPrice:v.price};
+      if(v) return {id:0,variationId:vid,accessoryGroup:m.group,refName:m.name,refImage:v.image,mm:v.mm,shape:v.shape,threadLength:v.length,unitPrice:v.price};
     }
   }
   async function submitDesign(buy, el) {
@@ -952,6 +961,19 @@
     gesture = null;
     if (["#quiz","#zodiac","#elements","#birthday","#size-guide"].includes(location.hash)) noteFocus();
   });
+  if (location.protocol.startsWith("http")) {
+    const settingsOrigin=location.hostname.endsWith(".github.io") ? "https://daily-palegoldenrod-boar-31.hostingersite.com" : location.origin;
+    fetch(settingsOrigin+"/?rest_route=/enora/v1/accessory-display",{cache:"no-store"})
+      .then(response=>response.ok ? response.json() : null)
+      .then(settings=>{
+        if (!settings || !Number.isFinite(settings.percent) || !settings.dimensions) return;
+        accessoryDisplay=settings;
+        if (gesture || (settings.percent===125 && !Object.keys(settings.dimensions).length)) return;
+        const ring=document.querySelector(".rfTray .rfRing"),photo=document.querySelector(".rfPhotoStage .rfRing");
+        if (ring) ring.outerHTML=ringImages();
+        if (photo) photo.outerHTML=ringImages(true);
+      }).catch(()=>{});
+  }
   window.RefStudio = {
     studio: () => workspace(),
     sizeGuide: () => workspace(sizeGuide()),
