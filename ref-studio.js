@@ -177,90 +177,135 @@
       : "";
     return `<aside class="rfLibrary"><div class="rfTabs">${tabs}</div>${sizes}<div class="rfCatalogBody"><div class="rfSide">${subgroups[tab].map((v, i) => btn("sub", e(v), "", `${at(i)} aria-pressed="${sub === i}"`)).join("")}</div><div class="rfProductScroll">${materials()}</div></div></aside>`;
   }
+  function contactCircle(widths) {
+    const count=widths.length;
+    if(count===1) return {radius:0,angles:[0]};
+    const chords=widths.map((width,i)=>(width+widths[(i+1)%count])/2);
+    if(count===2) return {radius:chords[0]/2,angles:[Math.PI/2,3*Math.PI/2]};
+    const longest=chords.indexOf(Math.max(...chords));
+    const turn=(chord,radius)=>2*Math.asin(Math.min(1,chord/(2*radius)));
+    let low=chords[longest]/2, high=chords.reduce((a,b)=>a+b,0);
+    const full=2*Math.PI;
+    // An obtuse triangle (or a similarly uneven ring) uses the longer arc on one side.
+    const major=chords.reduce((sum,c)=>sum+turn(c,low),0)<full;
+    const residual=r=>chords.reduce((sum,c,i)=>sum+(major && i===longest ? -1 : 1)*turn(c,r),0)-(major ? 0 : full);
+    if(major) while(residual(high)<0 && high<1e8) high*=2;
+    for(let step=0;step<32;step++){
+      const mid=(low+high)/2;
+      if(major ? residual(mid)<0 : residual(mid)>0) low=mid;
+      else high=mid;
+    }
+    const radius=(low+high)/2;
+    let angle=turn(widths[0],radius)/2;
+    const angles=chords.map((chord,i)=>{
+      const position=angle;
+      const arc=turn(chord,radius);
+      angle+=major && i===longest ? full-arc : arc;
+      return position;
+    });
+    return {radius,angles};
+  }
+  // Recover the share of the string occupied by each original part. The centre
+  // of a pendant image lies outside the string, and a spacer can have wide transparent margins.
+  function templateSectors(source) {
+    const full=2*Math.PI;
+    const slots=source.map(([, ,x,y,w,h,rotation])=>({
+      bearing:Math.atan2(y-.5,x-.5),distance:Math.hypot(x-.5,y-.5),w,h,rotation
+    }));
+    const count=slots.length;
+    const median=values=>values.sort((a,b)=>a-b)[Math.floor(values.length/2)];
+    const strandRadius=median(slots.map(s=>s.distance));
+    const commonWidth=median(slots.map(s=>s.w));
+    const gaps=slots.map((s,i)=>(slots[(i+1)%count].bearing-s.bearing+full)%full);
+    const regular=s=>Math.abs(s.w-commonWidth)<.003 && Math.abs(s.distance-strandRadius)<.005;
+    const pair=slots.findIndex((s,i)=>regular(s) && regular(slots[(i+1)%count]));
+    const start=Math.max(0,pair), pitch=pair<0?Math.max(...gaps):gaps[pair];
+    const half=[];
+    half[start]=pitch/2;
+    for(let k=1;k<count;k++){
+      const prev=(start+k-1)%count;
+      half[(prev+1)%count]=gaps[prev]-half[prev];
+    }
+    // Split the measured gap at contact. Even a thin jump ring gets a small
+    // share, so that placing two charms side by side doesn't superimpose their holes.
+    slots.forEach((slot,i)=>{
+      const next=(i+1)%count, first=Math.max(pitch*.04,half[i]), second=Math.max(pitch*.04,half[next]);
+      slot.after=gaps[i]*first/(first+second);
+      slots[next].before=gaps[i]-slot.after;
+    });
+    const normalMm=commonWidth>.19?10:commonWidth<.109?6:8;
+    return {slots,strandRadius,scale:2.836*normalMm/commonWidth};
+  }
   function ringImages(preview = false) {
     const list = design.beads;
     if (!list.length) return "";
-    const diameters = list.map(b => 2.836 * (b.shape?.width || b.mm));
-    const lengths = list.map(b=>2.836*Math.max(0.1,(b.threadLength ?? b.mm)+(b.shape?.gap || 0)));
-    const sum = lengths.reduce((a, b) => a + b, 0);
-    const largest = Math.max(...diameters,...list.map(b=>2.836*(b.shape?.height || b.mm)));
-    const radius = Math.max(largest, sum / (2 * Math.PI));
-    const side = radius * 2 + largest * 1.12;
-    const scattered = loose && !preview;
-    const source = window.ENORA_DESIGNS?.items[design.templateIndex]?.beads;
-    const original =
-      !scattered &&
-      source?.length === list.length &&
-      list.every((bead, i) => bead.refSlot === i);
-    const nativeSpan = original
-      ? sum / source.reduce((acc, item) => acc + item[4], 0)
-      : side;
-    const board = scattered
-      ? Math.max(
-          side,
-          document.querySelector(".rfTray")?.clientWidth ||
-            Math.min(innerWidth * 0.7, 420),
-        )
-      : nativeSpan;
-    let used = 0;
-    const points = diameters.map((d, i) => {
-      if (original)
-        return {
-          x: 100 * source[i][2],
-          y: 100 * source[i][3],
-          angle: source[i][6] - Math.PI / 2,
-        };
-      const angle = scattered
-        ? i * 2.39996
-        : (2 * Math.PI * (used + lengths[i] / 2)) / sum;
-      const r = scattered
-        ? Math.sqrt((i + 0.5) / list.length) * (board - largest) * 0.46
-        : radius;
-      used += lengths[i];
-      if (scattered && scatteredPositions.has(list[i]))
-        return { ...scatteredPositions.get(list[i]), angle };
-      return {
-        x: 50 + (100 * r * Math.cos(angle)) / board,
-        y: 50 + (100 * r * Math.sin(angle)) / board,
-        angle,
-      };
+    // Cropped accessory images, with the eyelet measured from their upper edge.
+    const shapes=list.map(b=>b.shape);
+    const source=window.ENORA_DESIGNS?.items[design.templateIndex]?.beads;
+    const template=source && list.some(b=>Number.isInteger(b.refSlot) && source[b.refSlot]) ? templateSectors(source) : null;
+    const slots=list.map(b=>template?.slots[b.refSlot]);
+    const diameters=list.map((b,i)=>slots[i] ? slots[i].w*template.scale : 2.836*(shapes[i]?.width || b.mm));
+    const heights=list.map((b,i)=>slots[i] ? slots[i].h*template.scale : 2.836*(shapes[i]?.height || b.mm));
+    const lengths = list.map((b,i)=>{
+      // Use the cropped stone silhouette for visual contact. Saved thread lengths
+      // still measure the physical design, and fittings keep their own hole spacing.
+      const shape=shapes[i];
+      if(shape?.file)return diameters[i]*(shape.anchor_y<25 ? 0.55 : 0.98);
+      return 2.836*Math.max(0.1,(b.threadLength ?? b.mm)+(shape?.gap || 0))*(shape ? 1 : 0.95);
     });
-    // Frame the actual bead outlines, including a template's transparent margins.
-    let photoWidth = 100;
-    if (preview) {
-      const edges = points.map(({ x }, i) => {
-        const width = original
-          ? 100 * source[i][4]
-          : (100 * diameters[i]) / board;
-        return Math.max(
-          Math.abs(x - 50 - width / 2),
-          Math.abs(x - 50 + width / 2),
-        );
+    let radius,angles;
+    const radialOffsets=slots.map(slot=>slot ? (slot.distance-template.strandRadius)*template.scale : 0);
+    if(template) {
+      const nativeRadius=template.strandRadius*template.scale;
+      const spans=slots.map((slot,i)=>slot ? slot.before+slot.after : lengths[i]/nativeRadius);
+      const totalArc=spans.reduce((a,b)=>a+b,0);
+      radius=list.length===1 ? 0 : nativeRadius*totalArc/(2*Math.PI);
+      let boundary=template.slots[0].bearing-template.slots[0].before;
+      angles=spans.map((span,i)=>{
+        const angle=boundary+(slots[i]?.before ?? span/2)*2*Math.PI/totalArc;
+        boundary+=span*2*Math.PI/totalArc;
+        return angle;
       });
-      photoWidth =
-        (5000 * Math.min(1, list.length / 14)) / Math.max(...edges, 1);
+    } else {
+      ({radius,angles}=contactCircle(lengths));
     }
+    const scattered=loose && !preview;
+    const largest=Math.max(...diameters,...heights);
+    // Use a rotation-independent envelope so the tray and the preview keep the
+    // same scale when the customer reorders an otherwise identical bracelet.
+    const outer=radius+Math.max(...diameters.map((d,i)=>Math.abs(radialOffsets[i])+Math.max(d,heights[i])/2));
+    const side=Math.max(outer*2,1);
+    const board=scattered ? Math.max(side,document.querySelector(".rfTray")?.clientWidth || Math.min(innerWidth*.7,420)) : side;
+    const points=list.map((bead,i)=>{
+      const angle=scattered ? i*2.39996 : angles[i];
+      if(scattered && scatteredPositions.has(bead))return {...scatteredPositions.get(bead),angle};
+      const r=scattered ? Math.sqrt((i+.5)/list.length)*(board-largest)*.46 : radius+(list.length>1 ? radialOffsets[i] : 0);
+      const dx=100*Math.cos(angle)/board,dy=100*Math.sin(angle)/board;
+      return {x:50+r*dx,y:50+r*dy,cordX:50+radius*dx,cordY:50+radius*dy,angle};
+    });
+    const extent=template ? 100*outer/board : Math.max(1,...points.map(({x,y},i)=>
+      Math.max(Math.abs(x-50),Math.abs(y-50))+50*Math.max(diameters[i],heights[i])/board));
+    const trayWidth=4700*Math.min(1,(list.length+2)/16)/extent;
+    const photoWidth=5000*Math.min(1,list.length/14)/extent;
     const rope =
       !scattered && list.length > 1
-        ? `<svg class="rfCord" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${points.map((p) => p.x + "," + p.y).join(" ")}" fill="none" stroke="${e(threads[design.thread]?.[1] || "#fff")}" stroke-width="${230 / board}" stroke-linejoin="round"/></svg>`
+        ? `<svg class="rfCord" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${points.map((p) => p.cordX + "," + p.cordY).join(" ")}" fill="none" stroke="${e(threads[design.thread]?.[1] || "#fff")}" stroke-width="${230 / board}" stroke-linejoin="round"/></svg>`
         : "";
     const beads = list
       .map((b, i) => {
         const { x, y, angle } = points[i];
-        const shape = source?.[b.refSlot];
-        const width = original
-          ? source[i][4] * 100
-          : (100 * diameters[i]) / board;
-        const ratio = b.shape ? b.shape.width/b.shape.height : shape ? shape[4] / shape[5] : 1;
+        const width=100*diameters[i]/board, fitted=shapes[i], slot=slots[i];
+        const templateOffset=slot ? slot.rotation-slot.bearing-Math.PI/2 : 0;
+        const ratio=diameters[i]/heights[i];
         return btn(
           "pick",
           `<img draggable="false" src="${e(partImage(b))}" alt="">`,
-          b.shape ? "rfOnTray rfCalibrated" : "rfOnTray",
-          `${at(i)} style="left:${x}%;top:${y}%;width:${width}%;aspect-ratio:${ratio};--angle:${angle + Math.PI / 2 + (b.shape?.angle || 0)*Math.PI/180}rad;--ax:${b.shape?.anchor_x ?? 50}%;--ay:${b.shape?.anchor_y ?? 50}%" aria-label="${e(partName(b))} ${i + 1}粒目" ${preview ? 'tabindex="-1"' : ""}`,
+          fitted ? "rfOnTray rfCalibrated" : "rfOnTray",
+          `${at(i)} style="left:${x}%;top:${y}%;width:${width}%;aspect-ratio:${ratio};--angle:${angle + Math.PI / 2 + templateOffset + (b.shape?.angle || 0)*Math.PI/180}rad;--ax:${fitted?.anchor_x ?? 50}%;--ay:${fitted?.anchor_y ?? 50}%" aria-label="${e(partName(b))} ${i + 1}粒目" ${preview ? 'tabindex="-1"' : ""}`,
         );
       })
       .join("");
-    return `<div class="rfRing ${preview ? "rfRaised" : ""}" style="--span:${board}px;--photo-width:${photoWidth}%;--turn:${roll}deg;--tilt:${tilt}deg">${rope}${beads}</div>`;
+    return `<div class="rfRing ${preview ? "rfRaised" : ""}" style="--span:${board}px;--tray-width:${scattered ? 100 : trayWidth}%;--photo-width:${photoWidth}%;--turn:${roll}deg;--tilt:${tilt}deg">${rope}${beads}</div>`;
   }
   function bill() {
     const items = new Map();
