@@ -1376,3 +1376,9 @@ body:has(.rfPhotoMode) .mvDock {
   .rfTray > .rfRing {width:min(calc(var(--span-units) * .263158vw),var(--tray-width))}
   .rfStudio .rfTile {height:139px}
 }
+
+@media (max-width:767px) {
+  .rfTileImg:not(.rfFittingThumb) img {width:min(100%,var(--stone-px,28px));height:min(100%,var(--stone-px,28px))}
+  .rfStudio .rfFittingThumb {width:min(100%,72px,calc(48px * var(--accessory-scale,1.25)));height:min(72px,calc(48px * var(--accessory-scale,1.25)))}
+  .rfFittingThumb img {width:100%;height:100%}
+}
