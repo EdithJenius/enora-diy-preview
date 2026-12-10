@@ -138,8 +138,9 @@
   function hero() {
     return `<section class="mvHero mvEnoraHero" aria-label="ENORA-DIY"><h1 class="sr">ENORA-DIY 天然石ブレスレット工房</h1>${slides.map(([image, title, cta, url], i) => `<div class="mvSlide ${i === slideIndex ? "active" : ""}" aria-hidden="${i !== slideIndex}"><img src="images/${image}.webp" alt="${title}" fetchpriority="${i ? "auto" : "high"}"><a href="#${url}" aria-label="${title}・${cta}" ${i === slideIndex ? "" : 'tabindex="-1"'}><span>${cta} →</span></a></div>`).join("")}<div class="mvDots">${slides.map((_, i) => `<button data-act="mv-slide" data-i="${i}" aria-label="スライド ${i+1}" aria-pressed="${i === slideIndex}"></button>`).join("")}</div></section>`;
   }
-  let lookbook, loadingLookbook, reviewTimer, reviewObserver, reviewPaused=false, lastReviewTouch=0;
+  let lookbook, loadingLookbook, stopReviews, resumeReviewsAt=0;
   const prefersStill=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let reviewPaused=prefersStill();
   async function getLookbook() {
     const site="https://daily-palegoldenrod-boar-31.hostingersite.com";
     const response=await fetch(site+"/?rest_route=/enora/v1/lookbook");
@@ -157,58 +158,89 @@
     if(!lookbook) return '<section class="mvFeedback" aria-busy="true"><h2>お客様の声</h2></section>';
     const rows=lookbook.reviews.length ? lookbook.reviews : lookbook.styles.flatMap(s=>s.notes.map(text=>({...s,text,example:true})));
     if(!rows.length)return "";
-    return `<section class="mvFeedback" aria-label="お客様の声"><header><h2>お客様の声</h2><nav aria-label="レビューを切り替える"><button type="button" data-act="mv-review-prev" aria-label="前の行">↑</button><button type="button" data-act="mv-review-pause" aria-label="自動スクロール" aria-pressed="${!reviewPaused && !prefersStill()}">${reviewPaused||prefersStill()?"▶":"Ⅱ"}</button><button type="button" data-act="mv-review-next" aria-label="次の行">↓</button></nav></header><div class="mvReviewTrack" tabindex="0" aria-label="レビュー一覧"><div class="mvReviewRows">${rows.map(reviewCard).join("")}</div></div></section>`;
+    return `<section class="mvFeedback" aria-label="お客様の声"><header><h2>お客様の声</h2><nav aria-label="レビューを切り替える"><button type="button" data-act="mv-review-prev" aria-label="前の行">↑</button><button type="button" data-act="mv-review-pause" aria-label="自動スクロール" aria-pressed="${!reviewPaused}">${reviewPaused?"▶":"Ⅱ"}</button><button type="button" data-act="mv-review-next" aria-label="次の行">↓</button></nav></header><div class="mvReviewTrack" tabindex="0" aria-label="レビュー一覧"><div class="mvReviewRows">${rows.map(reviewCard).join("")}</div></div></section>`;
   }
   function scrollReview(direction) {
     const track=document.querySelector(".mvReviewTrack");
     if(!track || !track.firstElementChild)return;
-    const limit=track.scrollHeight-track.clientHeight;
-    const offsets=[...new Set([...track.querySelectorAll(".mvReviewCard")].map(card=>card.offsetTop))];
-    const atEnd=direction>0 && track.scrollTop>=limit-2;
-    const atStart=direction<0 && track.scrollTop<=2;
-    let target=direction>0 ? offsets.find(y=>y>track.scrollTop+2) ?? limit
-                           : offsets.reverse().find(y=>y<track.scrollTop-2) ?? 0;
-    if(atEnd)target=0;
-    if(atStart)target=limit;
-    track.scrollTo({top:target,behavior:prefersStill() || atEnd || atStart ? "instant" : "smooth"});
+    const offsets=[...new Set([...track.firstElementChild.children].map(card=>card.offsetTop))];
+    const current=track.scrollTop;
+    const target=direction>0 ? offsets.find(y=>y>current+2) ?? 0
+                             : offsets.reverse().find(y=>y<current-2) ?? offsets[0];
+    resumeReviewsAt=performance.now()+1400;
+    track.scrollTo({top:target,behavior:prefersStill() ? "instant" : "smooth"});
   }
   function setupReviews() {
-    clearInterval(reviewTimer);
-    const section=document.querySelector(".mvFeedback"),track=section?.querySelector(".mvReviewTrack");
+    stopReviews?.();
+    const track=document.querySelector(".mvReviewTrack");
     if(!track)return;
-    const nav=section.querySelector("nav");
-    const rows=track.querySelector(".mvReviewRows");
-    const updateControls=()=>{
+    const rows=track.firstElementChild, nav=track.closest("section").querySelector("nav");
+    // Repeat the leading rows below the last row so crossing the loop boundary is seamless.
+    const tail=rows.cloneNode(false);
+    tail.setAttribute("aria-hidden","true");
+    track.append(tail);
+    let period=0, frame=0, previous=0, fraction=0;
+    function measure(){
       const cards=[...rows.children];
       const starts=[...new Set(cards.map(card=>card.offsetTop))];
       const visibleRows=matchMedia("(max-width:600px)").matches ? 2 : 1;
-      const height=starts[visibleRows] === undefined ? rows.offsetHeight : starts[visibleRows]-parseFloat(getComputedStyle(rows).rowGap);
-      track.style.maxHeight=height+"px";
-      nav.hidden=track.scrollHeight<=track.clientHeight+1;
-    };
-    reviewObserver=new ResizeObserver(updateControls);
-    reviewObserver.observe(rows);
-    updateControls();
-    track.addEventListener("pointerdown",()=>{lastReviewTouch=Date.now();},{passive:true});
+      const boundary=starts[visibleRows];
+      nav.hidden=boundary===undefined;
+      track.style.maxHeight=(nav.hidden ? rows.offsetHeight : boundary-parseFloat(getComputedStyle(rows).rowGap))+"px";
+      tail.replaceChildren();
+      if(nav.hidden){period=0;tail.hidden=true;return;}
+      tail.hidden=false;
+      for(const card of cards.filter(card=>card.offsetTop<boundary)){
+        const copy=card.cloneNode(true);
+        copy.querySelectorAll("a,button").forEach(el=>el.tabIndex=-1);
+        tail.append(copy);
+      }
+      period=tail.offsetTop;
+    }
+    function advance(now){
+      const elapsed=previous ? Math.min(now-previous,64) : 0;
+      previous=now;
+      if(period && !reviewPaused && now>=resumeReviewsAt && !document.hidden &&
+         !track.contains(document.activeElement?.closest("a")) && !document.querySelector("dialog[open]")){
+        fraction+=elapsed*.024;
+        const pixels=Math.floor(fraction);
+        fraction-=pixels;
+        if(pixels)track.scrollTop=(track.scrollTop+pixels)%period;
+      }
+      frame=requestAnimationFrame(advance);
+    }
+    function suspend(){cancelAnimationFrame(frame);frame=previous=0;}
+    const observer=new ResizeObserver(measure);
+    observer.observe(rows);
+    const visibility=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting){if(!frame)frame=requestAnimationFrame(advance);}
+      else suspend();
+    });
+    visibility.observe(track);
+    track.onwheel=track.onpointerdown=track.ontouchmove=()=>{resumeReviewsAt=performance.now()+1400;};
     track.onkeydown=ev=>{
       if(!["ArrowUp","ArrowDown"].includes(ev.key))return;
       ev.preventDefault();scrollReview(ev.key==="ArrowDown"?1:-1);
     };
-    nav.querySelector('[data-act="mv-review-pause"]').hidden=prefersStill();
-    reviewTimer=setInterval(()=>{
-      updateControls();
-      if(!nav.hidden && !reviewPaused && !prefersStill() && !document.hidden && !section.matches(":hover,:focus-within") &&
-          !document.querySelector("dialog[open]") && Date.now()-lastReviewTouch>6000)scrollReview(1);
-    },4200);
+    measure();
+    stopReviews=()=>{
+      visibility.disconnect();observer.disconnect();suspend();tail.remove();
+      stopReviews=null;
+    };
   }
-
-  function stories(n, title, body, link, cta) {
-    return `<section class="mvStory ${n === 2 ? "reverse" : ""}"><img loading="lazy" src="${n === 1 ? "images/atelier.webp" : base + "story-2.webp"}" alt="天然石と手仕事"><div><h2>${title}</h2><p>${body}</p><a class="mvBlackLink" href="#${link}">${cta}</a></div></section>`;
+  function archiveCard(style) {
+    const index=style.design;
+    return `<article class="mvDesignCard"><button class="mvImageLink" data-act="mv-clone" data-i="${index}" aria-label="${e(style.name)}を工房で見る"><img class="mvArchivePhoto" src="${e(style.image)}" alt="${e(style.name)}" loading="lazy"></button><div class="mvCardText"><h3>${e(style.name)}</h3><div class="mvArchiveStats"><span>閲覧数 <b>${style.views.toLocaleString("ja-JP")}</b></span><span>購入数 <b>${style.purchases.toLocaleString("ja-JP")}</b></span></div><button class="mvDark" data-act="mv-clone" data-i="${index}">工房で見る</button></div></article>`;
+  }
+  function archiveContent(home=false) {
+    if(!lookbook)return "";
+    const styles=home ? lookbook.styles.slice(0,8) : lookbook.styles;
+    return `<p class="mvArchiveNote">アーカイブ 8 選 · 閲覧数・購入数は表示例です。</p><div class="mvGrid">${styles.map(archiveCard).join("")}</div>`;
+  }
+  function homePopular() {
+    return `<section class="mvPopularHome"><h2>人気作品</h2>${archiveContent(true)}</section>`;
   }
   function home() {
-    const first = data.home
-      .map((n) => data.items.find((x) => x.title === n))
-      .filter(Boolean);
     return `<div class="mvHome">${hero()}${woo?.activity ? `<p class="mvActivity">${e(woo.activity.label)} · ご注文 ${woo.activity.orders}件 ／ 工房を利用中 ${woo.activity.visitors}人（直近5分）</p>` : ""}<section class="mvMatch"><h2>自分に合うブレスレットを見つける</h2><p>今のあなたの心に、そっと寄り添う天然石。</p><div>${[
       [
         "quiz",
@@ -235,7 +267,7 @@
       )
       .join(
         "",
-      )}</div></section><section class="mvPopularHome"><h2>人気作品</h2>${woo ? storeGallery() : gallery(first)}<a class="mvMore" href="#popular">もっと見る →</a></section>${reviews()}<section class="mvReasons"><h2>ENORAが選ばれる理由</h2><p>あなたのデザインが、ブレスレットになるまで</p><div>${["天然石を選び、順番を決める", "デザインに沿って一粒ずつ仕立てる", "完成写真をメールで確認する"].map((s, i) => `<figure><img src="images/craft${i + 1}.webp" loading="lazy" alt=""><figcaption>${s}</figcaption></figure>`).join("")}</div></section></div>`;
+      )}</div></section>${homePopular()}${reviews()}<section class="mvReasons"><h2>ENORAが選ばれる理由</h2><p>あなたのデザインが、ブレスレットになるまで</p><div>${["天然石を選び、順番を決める", "デザインに沿って一粒ずつ仕立てる", "完成写真をメールで確認する"].map((s, i) => `<figure><img src="images/craft${i + 1}.webp" loading="lazy" alt=""><figcaption>${s}</figcaption></figure>`).join("")}</div></section></div>`;
   }
   function switchSlide(i) {
     slideIndex = i;
@@ -251,11 +283,12 @@
       .forEach((n, j) => n.setAttribute("aria-pressed", String(j === i)));
   }
   function afterRender(key) {
-    clearInterval(reviewTimer);
-    reviewObserver?.disconnect();
+    stopReviews?.();
     if(key==="home" && !lookbook){
       if(!loadingLookbook)loadingLookbook=getLookbook().then(data=>{
         lookbook=data;
+        const featured=document.querySelector(".mvPopularHome");
+        if(featured)featured.outerHTML=homePopular();
         const el=document.querySelector(".mvFeedback");
         if(el){el.outerHTML=reviews();setupReviews();}
       }).catch(()=>{
