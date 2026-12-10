@@ -762,7 +762,7 @@ body:has(.mvPopular) {
 
 .mvActivity{text-align:center;font-size:12px;color:#645f58;margin:14px 0;}
 
-.mvReviews{padding:32px clamp(16px,4vw,48px)}.mvReviews h2{text-align:center}.mvReviews>div{display:flex;overflow-x:auto;gap:14px;scroll-snap-type:x proximity}.mvReviews blockquote{margin:8px 0;padding:18px;background:#f7f5f2;border-radius:12px;flex:0 0 min(320px,82vw);scroll-snap-align:start}.mvReviews cite{font-size:12px;color:#726b64;}
+.mvReviews{padding:32px clamp(16px,4vw,48px)}.mvReviews h2{text-align:center}.mvReviews>div{display:flex;overflow-x:auto;gap:14px;scroll-snap-type:x proximity}.mvReviews blockquote{margin:8px 0;padding:18px;background:#f7f5f2;border-radius:12px;flex:0 0 min(320px,82vw)}.mvReviews cite{font-size:12px;color:#726b64;}
 
 .mvMatch > div {grid-template-columns:repeat(4,minmax(0,1fr))}
 .mvMatch a {background:linear-gradient(var(--tint,#31232888),var(--tint,#31232888)),var(--bg) center/cover}
@@ -789,7 +789,7 @@ body:has(.mvPopular) {
 .mvFeedback header h2{margin:0;font-size:clamp(20px,2vw,28px)}
 .mvFeedback nav{display:flex;gap:6px}.mvFeedback nav[hidden],.mvFeedback nav button[hidden]{display:none}
 .mvFeedback nav button{background:#fff;border:1px solid #ded7d0;border-radius:50%;width:36px;height:36px;color:#493e34;cursor:pointer;font:16px system-ui}
-.mvReviewTrack{position:relative;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c9bbae transparent;scroll-snap-type:y proximity}
+.mvReviewTrack{position:relative;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c9bbae transparent}
 .mvReviewRows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-right:4px}
 .mvReviewCard{box-sizing:border-box;min-width:0;display:grid;grid-template: auto 1fr / 66px minmax(0,1fr);gap:5px 14px;align-content:start;background:#fcfaf7;border:1px solid #e7dfd6;border-radius:15px;padding:17px;scroll-snap-align:start;overflow-wrap:anywhere}
 .mvReviewIdentity{display:contents}.mvReviewIdentity>img,.mvReviewIdentity>a{grid-area:1/1/3/2}
@@ -801,3 +801,11 @@ body:has(.mvPopular) {
 @media(max-width:600px){.mvReviewRows{grid-template-columns:minmax(0,1fr);gap:9px}.mvReviewCard{grid-template-columns:56px minmax(0,1fr)}}
 
 @media(max-width:600px){.mvReviewCard{padding:13px}.mvReviewIdentity img{width:56px;height:56px}}
+
+.mvArchivePhoto{width:100%;height:auto;aspect-ratio:1;display:block;object-fit:cover}
+.mvArchiveNote{font-size:13px;color:#675e54;margin:8px 0 22px}
+.mvArchiveStats{display:flex;flex-wrap:wrap;gap:6px 14px;color:#685e53;font-size:12px;line-height:1.6}.mvArchiveStats b{color:#342e28;font-variant-numeric:tabular-nums}
+.mvReviewRows + .mvReviewRows{margin-top:12px}
+.mvReviewRows[hidden]{display:none}
+.mvPopularHome>.mvArchiveNote{text-align:center}
+@media(max-width:600px){.mvReviewRows + .mvReviewRows{margin-top:9px}}
